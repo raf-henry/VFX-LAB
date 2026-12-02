@@ -26,6 +26,18 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · "Adicionar à galeria" para assets rbxassetid://
+- **O quê:** quando a camada usa um `rbxassetid://` que carregou, aparece o formulário "Adicionar à galeria" (nome, categoria; salva o flipbook atual da camada). O asset entra no pack novo `roblox` da galeria:
+  - miniatura vem da API do Roblox; nome em verde; botão × para remover, que aparece ao passar o mouse;
+  - clicar aplica o `rbxassetid://` e o flipbook salvo;
+  - a busca da galeria também procura pelo nome.
+  - **Persistência:** localStorage do navegador (`roblox-vfx-lab:roblox-assets:v1`). Fica só naquele navegador e não vai para o git.
+  - **MCP:** `get_texture_catalog({pack:"roblox"})` lista esses assets com o `textureId` já como `rbxassetid://…`.
+- **Arquivos:** frontend `vfx-asset-library.service.ts` (`SavedRobloxAsset`, `textureRef`, `textureRefOf`, `addRobloxAsset`/`removeRobloxAsset`/`isInGallery`), `app.component.ts` (formulário, galeria), `canvas-diagnostics.ts` (catálogo usa `textureRef`); MCP `vfx-mcp-server.ts` (enum de pack `roblox`).
+- **Contratos:** os itens do `get_texture_catalog` podem vir com `textureId` diferente de `lib:<id>`; use o valor como vier.
+- **Testado:** `tsc`, `ng build` completo (templates), build do MCP, `smoke-check`. **Não testado:** clicar no formulário e na galeria no navegador (abrir uma segunda aba do lab tiraria o simulador do usuário do hub).
+- **Ideia futura:** salvar esses assets no repositório (por exemplo, via MCP gravando no `catalog.json`) para compartilhar entre máquinas e com o Antigravity.
+
 ### 2026-12-02 · [claude] · Fix: textura rbxassetid ainda não aparecia nas partículas
 - **Causa:** o renderer criava uma `CanvasTexture` com o preset e depois trocava `tex.image` pela imagem do Roblox. No WebGL2 o three.js aloca a textura com tamanho fixo (`texStorage2D`), e o reenvio com outro tamanho (420 px) falhava em silêncio, deixando o preset. A rede estava certa: no Chromium, o proxy e o CDN carregam a imagem sem bloqueio de CORS.
 - **Correção:** quando a imagem chega, entra uma textura **nova**, trocada no `uMap` de toda camada que usa aquela chave; o placeholder é descartado. Falha no download agora gera aviso no console.

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Viewport3dComponent } from './features/viewport-3d/viewport-3d.component';
 import { VfxStateService } from './core/state/vfx-state.service';
-import { LibraryAsset, VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
+import { LibraryAsset, textureRefOf, VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
 import { Curve3Point, EmissionShape, TexturePreset } from './core/models/emitter-layer.model';
 import { generateLuauScript } from './core/exporters/luau-exporter';
 import { generateRbxmx } from './core/exporters/rbxmx-exporter';
@@ -107,13 +107,24 @@ import { isRobloxAssetTexture, parseRobloxAssetId, resolveRobloxImageUrl } from 
                   </div>
                   <div class="grid grid-cols-4 gap-1 max-h-44 overflow-y-auto pr-0.5">
                     @for (asset of filteredAssets(); track asset.id) {
-                      <button (click)="applyLibraryAsset(asset)"
-                        [title]="asset.name + ' (' + asset.pack + ')' + (asset.flipbook ? ' · flipbook ' + asset.flipbook.layout : '')"
-                        class="flex flex-col items-center p-1 rounded border transition-colors"
-                        [ngClass]="layer.textureId === 'lib:' + asset.id ? 'bg-sky-950 border-sky-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'">
-                        <img [src]="asset.url" [alt]="asset.name" class="w-10 h-10 object-contain" loading="lazy" />
-                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.flipbook ? '▶ ' : '' }}{{ asset.id.replace('kenney_', '').replace('sypho_', '').replace('gemini_', '').replace('user_', '') }}</span>
-                      </button>
+                      <div class="relative group">
+                        <button (click)="applyLibraryAsset(asset)"
+                          [title]="asset.name + ' (' + asset.pack + ')' + (asset.flipbook ? ' · flipbook ' + asset.flipbook.layout : '')"
+                          class="w-full flex flex-col items-center p-1 rounded border transition-colors"
+                          [ngClass]="layer.textureId === textureRefOf(asset) ? 'bg-sky-950 border-sky-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'">
+                          @if (asset.url) {
+                            <img [src]="asset.url" [alt]="asset.name" class="w-10 h-10 object-contain" loading="lazy" />
+                          } @else {
+                            <span class="w-10 h-10 flex items-center justify-center text-[9px] text-slate-500">…</span>
+                          }
+                          <span class="text-[9px] truncate w-full text-center"
+                            [ngClass]="asset.pack === 'roblox' ? 'text-emerald-300' : 'text-slate-400'">{{ asset.flipbook ? '▶ ' : '' }}{{ asset.pack === 'roblox' ? asset.name : asset.id.replace('kenney_', '').replace('sypho_', '').replace('gemini_', '').replace('user_', '') }}</span>
+                        </button>
+                        @if (asset.pack === 'roblox') {
+                          <button (click)="library.removeRobloxAsset(asset.id)" title="Remover da galeria"
+                            class="absolute top-0 right-0 hidden group-hover:flex w-4 h-4 items-center justify-center rounded-bl bg-rose-700 hover:bg-rose-600 text-[10px] text-white">×</button>
+                        }
+                      </div>
                     }
                   </div>
                 </div>
@@ -134,6 +145,28 @@ import { isRobloxAssetTexture, parseRobloxAssetId, resolveRobloxImageUrl } from 
                 class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
               @if (isRobloxTexture(layer.textureId)) {
                 <ng-container *ngTemplateOutlet="robloxStatus; context: { $implicit: robloxPreview(layer.textureId), note: 'aplicado nas partículas (prévia de até 420 px)' }" />
+                @if (library.isInGallery(layer.textureId)) {
+                  <span class="text-[10px] text-slate-400">Já está na galeria (pack roblox).</span>
+                } @else if (robloxPreview(layer.textureId).startsWith('http')) {
+                  <div class="flex flex-col gap-1 bg-emerald-950/40 border border-emerald-800/60 rounded p-1.5">
+                    <span class="text-[10px] text-emerald-300">Adicionar à galeria</span>
+                    <input type="text" placeholder="Nome (ex.: Faíscas verdes)" [ngModel]="galleryName()" (ngModelChange)="galleryName.set($event)"
+                      class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] text-slate-100" />
+                    <div class="flex gap-1">
+                      <select [ngModel]="galleryCategory()" (ngModelChange)="galleryCategory.set($event)"
+                        class="flex-1 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] text-slate-200">
+                        @for (cat of galleryCategories(); track cat) {
+                          <option [value]="cat">{{ cat }}</option>
+                        }
+                      </select>
+                      <button (click)="addCurrentToGallery()"
+                        class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-emerald-950">Adicionar</button>
+                    </div>
+                    <span class="text-[9px] text-slate-500">
+                      Salva no navegador com o flipbook atual da camada ({{ layer.flipbookLayout === 'none' ? 'sem flipbook' : layer.flipbookLayout + ' · ' + layer.flipbookMode }}).
+                    </span>
+                  </div>
+                }
               }
 
               @if (library.getByTextureId(layer.textureId); as selectedAsset) {
@@ -387,7 +420,7 @@ export class AppComponent {
     const q = this.libSearch().trim().toLowerCase();
     return this.library.assets().filter((a) => {
       if (cat !== 'all' && a.category !== cat) return false;
-      if (q && !a.id.toLowerCase().includes(q) && !a.tags.some((t) => t.includes(q))) return false;
+      if (q && !a.id.toLowerCase().includes(q) && !a.name.toLowerCase().includes(q) && !a.tags.some((t) => t.includes(q))) return false;
       return true;
     });
   });
@@ -442,17 +475,44 @@ export class AppComponent {
     return current ?? 'loading';
   }
 
+  // --- "Adicionar à galeria" (assets rbxassetid:// do usuário) ---
+  readonly galleryName = signal('');
+  readonly galleryCategory = signal('shapes');
+  readonly galleryCategories = computed(() => {
+    const fromLibrary = this.library.categories().filter((c) => c !== 'all');
+    return fromLibrary.length > 0 ? fromLibrary : ['elements', 'flares', 'impacts', 'rings', 'shapes', 'smoke', 'sparks', 'stars'];
+  });
+
+  textureRefOf(asset: LibraryAsset): string {
+    return textureRefOf(asset);
+  }
+
+  addCurrentToGallery(): void {
+    const layer = this.state.activeLayer();
+    if (!layer) return;
+    const added = this.library.addRobloxAsset({
+      textureId: layer.textureId,
+      name: this.galleryName(),
+      category: this.galleryCategory(),
+      flipbook: layer.flipbookLayout !== 'none'
+        ? { layout: layer.flipbookLayout, mode: layer.flipbookMode, fps: layer.flipbookFps }
+        : undefined,
+    });
+    if (added) this.galleryName.set('');
+  }
+
   /** Aplica a textura da biblioteca; folhas de flipbook já configuram grade e modo. */
   applyLibraryAsset(asset: LibraryAsset): void {
+    const textureId = textureRefOf(asset);
     this.state.updateActiveLayer(
       asset.flipbook
         ? {
-            textureId: 'lib:' + asset.id,
+            textureId,
             flipbookLayout: asset.flipbook.layout,
             flipbookMode: asset.flipbook.mode,
             ...(asset.flipbook.fps ? { flipbookFps: asset.flipbook.fps } : {}),
           }
-        : { textureId: 'lib:' + asset.id, flipbookLayout: 'none' }
+        : { textureId, flipbookLayout: 'none' }
     );
   }
 

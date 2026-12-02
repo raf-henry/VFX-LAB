@@ -722,10 +722,10 @@ server.tool(
 // TOOL 18: get_texture_catalog
 server.tool(
   'get_texture_catalog',
-  'Retorna um mosaico visual numerado da biblioteca padrão de 152 assets (Kenney + SyphoDev + Gemini + user; os de pack user são flipbooks: use o campo flipbook nas camadas) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
+  'Retorna um mosaico visual numerado da biblioteca padrão de 152 assets (Kenney + SyphoDev + Gemini + user; os de pack user são flipbooks: use o campo flipbook nas camadas; o pack roblox são assets rbxassetid:// que o usuário adicionou à galeria pela interface, use o textureId exatamente como vier) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
   {
     category: z.string().optional().describe('Categoria: all, cracks, elements, flares, impacts, masks, rings, shapes, shards, sigils, slashes, smoke, specks, stars, swirls'),
-    pack: z.enum(['all', 'kenney', 'syphodev', 'gemini', 'user']).default('all'),
+    pack: z.enum(['all', 'kenney', 'syphodev', 'gemini', 'user', 'roblox']).default('all'),
     limit: z.number().min(4).max(24).default(16),
   },
   async ({ category, pack, limit }) => {

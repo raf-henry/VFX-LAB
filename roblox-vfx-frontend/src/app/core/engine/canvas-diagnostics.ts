@@ -322,6 +322,8 @@ export async function buildLibraryMosaicBase64(
   assets: {
     id: string; name: string; pack: string; category: string; tags: string[]; url: string; robloxAssetId: string;
     flipbook?: { layout: string; mode: string; fps?: number };
+    /** textureId a usar na camada (padrão lib:<id>; assets do pack roblox usam rbxassetid://). */
+    textureRef?: string;
   }[]
 ): Promise<{ base64: string; catalog: {
   index: number; textureId: string; name: string; pack: string; category: string; tags: string[]; robloxAssetId: string;
@@ -378,7 +380,7 @@ export async function buildLibraryMosaicBase64(
 
     return {
       index: i + 1,
-      textureId: `lib:${item.id}`,
+      textureId: item.textureRef ?? `lib:${item.id}`,
       name: item.name,
       pack: item.pack,
       category: item.category,
