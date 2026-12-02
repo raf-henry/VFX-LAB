@@ -24,6 +24,12 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · VFX "Form Elétrica" recriado a partir de vídeo
+- **O quê:** recriei no lab o efeito do Short https://www.youtube.com/shorts/ESIHuJgAnsM (a partir de 0:09): uma transformação elétrica com ativação (clarão branco, pilares de luz verticais, chuva de brilhos) seguida de aura contínua (contorno branco→violeta subindo, brilhos em estrela, fumaça índigo sutil para contraste no tema Dia). São 6 camadas, nota A, pico de 107 partículas, overdraw 58,7, clipping ≤ 0,3%.
+- **Arquivos:** `reference/video-ESIHuJgAnsM/form-eletrica-aura.layers.json` (camadas, para recarregar com `set_vfx_layers`). O MP4 baixado fica na mesma pasta, mas está no `.gitignore` (`reference/**/*.mp4`). O export `exports-vfx/Form_Eletrica_Aura.rbxmx` não é versionado.
+- **Contratos:** nenhum.
+- **Testado:** contact sheet de 0 a 1,6 s (tema night), preview no tema day e `audit_vfx`. **Não testado:** no Roblox Studio. **Limitações:** no vídeo, a aura contorna a silhueta inteira, provavelmente com Highlight e emitters em vários membros; o lab só tem um emissor, então no Studio vale duplicar `Aura_Rim` nos braços e pernas e somar um `Highlight` azul. O brilho no olho não foi recriado. Todas as texturas são presets e saem genéricas até haver IDs no `texture-asset-ids.json`.
+
 ### 2026-12-02 · [claude] · Exportador .rbxmx: formas, variação, texturas e PlayVfx
 - **O quê:** fecha as 4 limitações do export listadas na entrada anterior.
   1. **Variação:** `Speed` (0,8–1,2×) e `Lifetime` (0,85–1,15×) saem com as mesmas faixas aleatórias do `spawn()` do simulador.

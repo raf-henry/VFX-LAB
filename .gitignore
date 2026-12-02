@@ -5,3 +5,6 @@ out-tsc/
 exports-vfx/
 test-exports/
 mcp-config.local.json
+
+# Vídeos de referência baixados (conteúdo de terceiros)
+reference/**/*.mp4

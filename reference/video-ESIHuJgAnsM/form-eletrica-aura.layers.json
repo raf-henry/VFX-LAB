@@ -1,0 +1,216 @@
+{
+  "name": "Form_Eletrica_Aura",
+  "source": "https://www.youtube.com/shorts/ESIHuJgAnsM (a partir de 0:09)",
+  "layers": [
+    {
+      "name": "Core_Flash",
+      "visible": true,
+      "rate": 0,
+      "burst": 2,
+      "emitDelay": 0,
+      "speed": 0,
+      "spreadAngle": 0,
+      "drag": 0,
+      "accelY": 0,
+      "lifetime": 0.35,
+      "squash": 0,
+      "rotation": 0,
+      "rotSpeed": 0,
+      "texturePreset": "glow",
+      "textureId": "",
+      "shape": "point",
+      "shapeRadius": 1.5,
+      "color": {
+        "start": "#FFFFFF",
+        "end": "#B9C6FF"
+      },
+      "size": {
+        "start": 3,
+        "mid": 7,
+        "end": 0
+      },
+      "transparency": {
+        "start": 0,
+        "mid": 0.3,
+        "end": 1
+      },
+      "additive": true,
+      "lockedToPart": false
+    },
+    {
+      "name": "Light_Pillars_Raio",
+      "visible": true,
+      "rate": 0,
+      "burst": 14,
+      "emitDelay": 0,
+      "speed": 30,
+      "spreadAngle": 0,
+      "drag": 0,
+      "accelY": 0,
+      "lifetime": 0.4,
+      "squash": 2.5,
+      "rotation": 0,
+      "rotSpeed": 0,
+      "texturePreset": "spark",
+      "textureId": "",
+      "shape": "cylinder",
+      "shapeRadius": 2.8,
+      "color": {
+        "start": "#FFFFFF",
+        "end": "#A9B8FF"
+      },
+      "size": {
+        "start": 1,
+        "mid": 0.9,
+        "end": 0.3
+      },
+      "transparency": {
+        "start": 0,
+        "mid": 0.25,
+        "end": 1
+      },
+      "additive": true,
+      "lockedToPart": false
+    },
+    {
+      "name": "Glitter_Rain_Spark",
+      "visible": true,
+      "rate": 0,
+      "burst": 30,
+      "emitDelay": 0.12,
+      "speed": 2,
+      "spreadAngle": 180,
+      "drag": 0,
+      "accelY": -8,
+      "lifetime": 1.2,
+      "squash": 0,
+      "rotation": 0,
+      "rotSpeed": 0,
+      "texturePreset": "star",
+      "textureId": "",
+      "shape": "cylinder",
+      "shapeRadius": 2,
+      "color": {
+        "start": "#E8F6FF",
+        "end": "#6FB6FF"
+      },
+      "size": {
+        "start": 0.32,
+        "mid": 0.26,
+        "end": 0
+      },
+      "transparency": {
+        "start": 0,
+        "mid": 0.25,
+        "end": 1
+      },
+      "additive": true,
+      "lockedToPart": false
+    },
+    {
+      "name": "Aura_Rim",
+      "visible": true,
+      "rate": 50,
+      "burst": 18,
+      "emitDelay": 0.08,
+      "speed": 3.5,
+      "spreadAngle": 12,
+      "drag": 0,
+      "accelY": 5,
+      "lifetime": 0.55,
+      "squash": 1.8,
+      "rotation": 0,
+      "rotSpeed": 0,
+      "texturePreset": "glow",
+      "textureId": "",
+      "shape": "cylinder",
+      "shapeRadius": 1.8,
+      "color": {
+        "start": "#FFFFFF",
+        "end": "#6A5CFF"
+      },
+      "size": {
+        "start": 0.9,
+        "mid": 0.75,
+        "end": 0
+      },
+      "transparency": {
+        "start": 0,
+        "mid": 0.25,
+        "end": 1
+      },
+      "additive": true,
+      "lockedToPart": true
+    },
+    {
+      "name": "Aura_Glints_Star",
+      "visible": true,
+      "rate": 12,
+      "burst": 1,
+      "emitDelay": 0,
+      "speed": 0.5,
+      "spreadAngle": 180,
+      "drag": 0,
+      "accelY": 0,
+      "lifetime": 0.4,
+      "squash": 0,
+      "rotation": 0,
+      "rotSpeed": 0,
+      "texturePreset": "star",
+      "textureId": "",
+      "shape": "sphere",
+      "shapeRadius": 1.7,
+      "color": {
+        "start": "#FFFFFF",
+        "end": "#8FD3FF"
+      },
+      "size": {
+        "start": 0,
+        "mid": 0.75,
+        "end": 0
+      },
+      "transparency": {
+        "start": 0,
+        "mid": 0.25,
+        "end": 1
+      },
+      "additive": true,
+      "lockedToPart": true
+    },
+    {
+      "name": "Aura_Smoke",
+      "visible": true,
+      "rate": 6,
+      "burst": 1,
+      "emitDelay": 0,
+      "speed": 1.5,
+      "spreadAngle": 30,
+      "drag": 0,
+      "accelY": 1.5,
+      "lifetime": 1.4,
+      "squash": 0,
+      "rotation": 360,
+      "rotSpeed": 40,
+      "texturePreset": "smoke",
+      "textureId": "",
+      "shape": "cylinder",
+      "shapeRadius": 1.6,
+      "color": {
+        "start": "#3B3B8F",
+        "end": "#1A1A4A"
+      },
+      "size": {
+        "start": 0.9,
+        "mid": 1.3,
+        "end": 1.5
+      },
+      "transparency": {
+        "start": 0.7,
+        "mid": 0.82,
+        "end": 1
+      },
+      "additive": false,
+      "lockedToPart": true
+    }
+  ]
+}
