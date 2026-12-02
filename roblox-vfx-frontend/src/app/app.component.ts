@@ -6,7 +6,7 @@ import { VfxStateService } from './core/state/vfx-state.service';
 import { LibraryAsset, VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
 import { Curve3Point, EmissionShape, TexturePreset } from './core/models/emitter-layer.model';
 import { generateLuauScript } from './core/exporters/luau-exporter';
-import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
+import { generateRbxmx } from './core/exporters/rbxmx-exporter';
 
 @Component({
   selector: 'app-root',
@@ -340,6 +340,9 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
           <button (click)="downloadRbxmx()" class="py-2 rounded bg-sky-500 hover:bg-sky-400 text-sky-950 font-bold text-xs">
             {{ downloaded() ? 'Salvo (.rbxmx)!' : 'Baixar .rbxmx' }}
           </button>
+          @if (exportWarning()) {
+            <p class="col-span-2 text-[10px] leading-snug text-amber-300">{{ exportWarning() }}</p>
+          }
         </div>
       </aside>
     </div>
@@ -348,6 +351,7 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
 export class AppComponent {
   readonly copied = signal(false);
   readonly downloaded = signal(false);
+  readonly exportWarning = signal('');
   readonly showLibraryPicker = signal(false);
   readonly libCategory = signal('all');
   readonly libSearch = signal('');
@@ -422,7 +426,17 @@ export class AppComponent {
 
   downloadRbxmx(): void {
     try {
-      const xml = generateRbxmxXml('VFX_Lab_Export', this.resolveLayersForExport());
+      // Mesmo exportador da MCP: as texturas lib: são trocadas pelos IDs do Roblox
+      // cadastrados na biblioteca; as que não têm ID caem em textura genérica e são avisadas.
+      const result = generateRbxmx('VFX_Lab_Export', this.state.layers(), {
+        textureAssetIds: this.library.textureAssetIdMap(),
+      });
+      this.exportWarning.set(
+        result.textureFallbacks.length > 0
+          ? `Textura genérica em: ${result.textureFallbacks.map((f) => f.layer).join(', ')}. Cadastre o ID do Roblox na biblioteca.`
+          : ''
+      );
+      const xml = result.xml;
       const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

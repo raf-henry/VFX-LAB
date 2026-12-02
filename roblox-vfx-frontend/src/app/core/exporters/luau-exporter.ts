@@ -39,14 +39,17 @@ export function generateLuauScript(layers: EmitterLayer3D[]): string {
       ? `\n${v}.Shape = Enum.ParticleEmitterShape.${SHAPE_TO_ROBLOX[layer.shape]}`
       : '';
 
+    // Mesmas faixas de variação do simulador e do exportador .rbxmx.
+    const r4 = (n: number) => Number(n.toFixed(4));
     return `local ${v} = Instance.new("ParticleEmitter")
 ${v}.Name = "${safeName}"
+${v}.Enabled = ${layer.rate > 0}
 ${v}.Rate = ${layer.rate}
-${v}.Speed = NumberRange.new(${layer.speed})
+${v}.Speed = NumberRange.new(${r4(layer.speed * 0.8)}, ${r4(layer.speed * 1.2)})
 ${v}.SpreadAngle = Vector2.new(${layer.spreadAngle}, ${layer.spreadAngle})
 ${v}.Drag = ${layer.drag}
 ${v}.Acceleration = Vector3.new(0, ${layer.accelY}, 0)
-${v}.Lifetime = NumberRange.new(${layer.lifetime})
+${v}.Lifetime = NumberRange.new(${r4(Math.max(0.05, layer.lifetime * 0.85))}, ${r4(layer.lifetime * 1.15)})
 ${v}.Rotation = NumberRange.new(0, ${layer.rotation ?? 0})
 ${v}.RotSpeed = NumberRange.new(${layer.rotSpeed ?? 0})
 ${v}.Squash = NumberSequence.new(${layer.squash})
@@ -88,5 +91,15 @@ local vfxAttachment = Instance.new("Attachment")
 vfxAttachment.Name = "VFX_Root"
 vfxAttachment.Parent = vfxPart
 
-${blocks.join('\n\n')}`;
+${blocks.join('\n\n')}
+
+-- Dispara os bursts uma vez (EmitCount após EmitDelay), como o PlayVfx do .rbxmx.
+-- Emitters com Rate > 0 já ficam emitindo continuamente.
+for _, emitter in vfxAttachment:GetChildren() do
+\tif emitter:IsA("ParticleEmitter") then
+\t\ttask.delay(emitter:GetAttribute("EmitDelay") or 0, function()
+\t\t\temitter:Emit(emitter:GetAttribute("EmitCount") or 10)
+\t\tend)
+\tend
+end`;
 }

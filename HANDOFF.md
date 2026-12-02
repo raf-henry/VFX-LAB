@@ -6,7 +6,7 @@ A entrada mais nova fica no topo. Mantenha cada entrada curta; o detalhe fica no
 ## Pendências abertas
 
 - [ ] Testar `get_vfx_preview` e `compare_vfx_snapshot` com a captura determinística (só `get_vfx_sequence` foi verificada). *(Claude, 2026-12-02)*
-- [ ] Unificar o exportador `.rbxmx` do frontend com o da MCP (o do frontend é a versão antiga e escreve `lib:` cru). *(Claude, 2026-12-02)*
+- [x] Unificar o exportador `.rbxmx` do frontend com o da MCP. *(Claude, 2026-12-02; feito no commit "[claude] refactor: botão .rbxmx da interface usa o exportador da MCP")*
 - [ ] Importar um `.rbxmx` novo no Roblox Studio e conferir os flipbooks (tokens `FlipbookLayout`/`FlipbookMode`). *(Claude, 2026-12-02)*
 - [ ] Importar um `.rbxmx` novo no Roblox Studio e conferir: os Parts `_Shape` seguem o raiz pela `Weld`; o `PlayVfx` dispara os bursts; a orientação do `disc`/`cylinder` bate com o lab. *(Claude, 2026-12-02)*
 
@@ -26,6 +26,15 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · Exportador .rbxmx único (interface = MCP) + Luau alinhado
+- **O quê:**
+  - `roblox-vfx-frontend/src/app/core/exporters/rbxmx-exporter.ts` virou só um reexport de `roblox-vfx-mcp/src/rbxmx-exporter.ts`, então o botão "Baixar .rbxmx" e a ferramenta `export_rbxmx_file` usam o mesmo código.
+  - O botão manda as texturas `lib:` cruas mais um `textureAssetIds` montado com os IDs do Roblox cadastrados na biblioteca (`textureAssetIdMap()`) e mostra um aviso âmbar quando alguma camada cai em textura genérica.
+  - O script Luau ganhou a mesma variação de speed/lifetime, `Enabled = rate > 0` e, no fim, um laço que dispara os bursts (EmitCount/EmitDelay). Antes ele só criava os emitters e não disparava nada.
+- **Arquivos:** frontend `core/exporters/rbxmx-exporter.ts` (reexport), `core/exporters/luau-exporter.ts`, `core/state/vfx-asset-library.service.ts`, `app.component.ts`.
+- **Contratos:** nenhum. **Atenção para quem editar:** mudanças no `.rbxmx` vão só em `roblox-vfx-mcp/src/rbxmx-exporter.ts`, que não pode importar nada de Node (o navegador também o usa).
+- **Testado:** `tsc` e `ng build` completos (o import de fora de `src/` compila); exportadores do frontend rodados via `tsx` (rbxmx: formas, PlayVfx, flipbook, ID mapeado e fallback; Luau: Enabled, variação, flipbook, disparo). **Não testado:** clicar no botão na interface; o Luau no Studio. O Luau ainda não cria Parts para camadas com forma (só define `Shape`).
+
 ### 2026-12-02 · [claude] · Suporte a flipbook + pack "user" (7 folhas animadas)
 - **O quê:**
   - **Flipbook de ponta a ponta:**
@@ -39,7 +48,7 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 - **Arquivos:** frontend `emitter-layer.model.ts` (tipos, `flipbookFrame`, enums Roblox), `particle-engine-3d.ts`, `three-instanced-renderer.ts`, `canvas-diagnostics.ts`, `vfx-asset-library.service.ts`, `app.component.ts`, `exporters/*.ts`, `public/vfx-assets/user/**`, `catalog.json`; MCP `vfx-mcp-server.ts` (schema, enum de pack, retime), `rbxmx-exporter.ts`, `vfx-knowledge.ts` (tabela de flipbooks).
 - **Contratos:** `LayerSchema` ganhou 4 campos opcionais com padrão (camadas antigas continuam válidas); `get_texture_catalog` aceita `pack: "user"` e devolve `flipbook` quando houver.
 - **Testado:** `tsc` do frontend, build do MCP, `smoke-check`, teste do exportador; no lab, `oneshot` (relógio e chama), `loop` (raio) e `random` (kana e Matrix) animando na contact sheet; o `.rbxmx` com flipbook passou num parser XML. **Não testado no Studio:** os valores de token dos enums de flipbook (Layout 0–3, Mode 0–3) e os nomes das propriedades, que seguem a API pública mas não foram importados.
-- **Pendências encontradas:** o `.rbxmx` do frontend ainda é o exportador antigo (sem formas, variação, PlayVfx e mapa de texturas) e escreve `lib:...` cru como textura. Vale fazer o botão da interface usar a mesma lógica da MCP.
+- **Pendências encontradas:** o `.rbxmx` do frontend ainda era o exportador antigo (sem formas, variação, PlayVfx e mapa de texturas). *Correção:* esta entrada dizia que ele escrevia `lib:` cru, mas o `app.component` já resolvia as texturas antes de exportar. Resolvido na entrada seguinte.
 
 ### 2026-12-02 · [claude] · Pack "gemini" na biblioteca + captura espera texturas
 - **O quê:** 8 texturas novas geradas no Gemini web (2 folhas 2×2) entram como o pack `gemini` (145 assets no total):

@@ -95,6 +95,15 @@ export class VfxAssetLibraryService {
     );
   }
 
+  /** Mapa "lib:<id>" -> ID do Roblox, no formato que o exportador .rbxmx aceita (textureAssetIds). */
+  textureAssetIdMap(): Record<string, string> {
+    const map: Record<string, string> = {};
+    for (const a of this.assets()) {
+      if (a.robloxAssetId?.trim()) map[`lib:${a.id}`] = a.robloxAssetId.trim();
+    }
+    return map;
+  }
+
   resolveExportTextureUrl(textureId: string | undefined, fallbackPreset: TexturePreset): string {
     const lib = this.getByTextureId(textureId);
     if (lib) {
