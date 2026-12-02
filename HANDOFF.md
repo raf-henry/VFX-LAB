@@ -35,7 +35,7 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
   - **MCP:** `get_texture_catalog({pack:"roblox"})` lista esses assets com o `textureId` já como `rbxassetid://…`.
 - **Arquivos:** frontend `vfx-asset-library.service.ts` (`SavedRobloxAsset`, `textureRef`, `textureRefOf`, `addRobloxAsset`/`removeRobloxAsset`/`isInGallery`), `app.component.ts` (formulário, galeria), `canvas-diagnostics.ts` (catálogo usa `textureRef`); MCP `vfx-mcp-server.ts` (enum de pack `roblox`).
 - **Contratos:** os itens do `get_texture_catalog` podem vir com `textureId` diferente de `lib:<id>`; use o valor como vier.
-- **Testado:** `tsc`, `ng build` completo (templates), build do MCP, `smoke-check`. **Não testado:** clicar no formulário e na galeria no navegador (abrir uma segunda aba do lab tiraria o simulador do usuário do hub).
+- **Testado:** `tsc`, `ng build` completo (templates), build do MCP, `smoke-check`; o usuário confirmou no navegador que o "Adicionar à galeria" funciona.
 - **Ideia futura:** salvar esses assets no repositório (por exemplo, via MCP gravando no `catalog.json`) para compartilhar entre máquinas e com o Antigravity.
 
 ### 2026-12-02 · [claude] · Fix: textura rbxassetid ainda não aparecia nas partículas
