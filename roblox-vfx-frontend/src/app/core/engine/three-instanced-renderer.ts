@@ -574,10 +574,12 @@ export class ThreeInstancedRenderer {
     }
 
     if (isRobloxAssetTexture(key)) {
-      // Mostra o preset enquanto a miniatura do Roblox é resolvida e baixada; depois troca a imagem.
-      const tex = new THREE.CanvasTexture(this.getPresetCanvas(fallbackPreset));
-      tex.colorSpace = THREE.SRGBColorSpace;
-      this.textures.set(key, tex);
+      // Mostra o preset enquanto a miniatura do Roblox é resolvida e baixada; depois troca a TEXTURA
+      // inteira. Trocar só a imagem não funciona: no WebGL2 o three.js aloca a textura com tamanho
+      // fixo (texStorage2D) e o reenvio com outro tamanho (420 px) falha em silêncio.
+      const placeholder = new THREE.CanvasTexture(this.getPresetCanvas(fallbackPreset));
+      placeholder.colorSpace = THREE.SRGBColorSpace;
+      this.textures.set(key, placeholder);
       let settle!: () => void;
       const loaded = new Promise<void>((resolve) => (settle = resolve));
       this.pendingTextureLoads.add(loaded);
@@ -591,12 +593,23 @@ export class ThreeInstancedRenderer {
         }
         this.textureLoader.load(
           url,
-          (img) => { tex.image = img.image; tex.needsUpdate = true; settle(); },
+          (loadedTex) => {
+            loadedTex.colorSpace = THREE.SRGBColorSpace;
+            this.textures.set(key, loadedTex);
+            for (const bundle of this.layerBundles.values()) {
+              if (bundle.textureKey === key) bundle.material.uniforms['uMap'].value = loadedTex;
+            }
+            placeholder.dispose();
+            settle();
+          },
           undefined,
-          () => settle()
+          () => {
+            console.warn(`[VFX-LAB] Falha ao baixar a imagem de ${key} (${url}).`);
+            settle();
+          }
         );
       });
-      return tex;
+      return placeholder;
     }
 
     const canvas = this.textureCanvases.get(key) ?? this.getPresetCanvas(fallbackPreset);

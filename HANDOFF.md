@@ -26,6 +26,13 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · Fix: textura rbxassetid ainda não aparecia nas partículas
+- **Causa:** o renderer criava uma `CanvasTexture` com o preset e depois trocava `tex.image` pela imagem do Roblox. No WebGL2 o three.js aloca a textura com tamanho fixo (`texStorage2D`), e o reenvio com outro tamanho (420 px) falhava em silêncio, deixando o preset. A rede estava certa: no Chromium, o proxy e o CDN carregam a imagem sem bloqueio de CORS.
+- **Correção:** quando a imagem chega, entra uma textura **nova**, trocada no `uMap` de toda camada que usa aquela chave; o placeholder é descartado. Falha no download agora gera aviso no console.
+- **Arquivos:** `roblox-vfx-frontend/src/app/core/engine/three-instanced-renderer.ts`.
+- **Testado:** no lab do usuário, via MCP: antes, as partículas mostravam o preset; depois, a imagem do asset. O asset `98983394031382` é uma folha de flipbook 4x4 (faíscas verdes); com `flipbookLayout: "4x4"` e `oneshot` (aplicado na camada `Emissor_4`), cada partícula mostra um quadro. **Observação:** a cor da camada multiplica a textura; para manter as cores originais do asset, use cor branca.
+- **Lembrete:** as capturas seguem o `timeScale` do lab. Com câmera lenta (0,1×), `delayMs: 300` vira `simTime` 0,03.
+
 ### 2026-12-02 · [claude] · Campo rbxassetid funciona: prévia no lab + IDs chegam à MCP
 - **Problema relatado:** colocar `rbxassetid://98983394031382` "não fazia nada". Os dois campos eram mudos:
   - o campo de textura da camada só carregava `lib:` e `custom:`, então um `rbxassetid://` mostrava o preset;
