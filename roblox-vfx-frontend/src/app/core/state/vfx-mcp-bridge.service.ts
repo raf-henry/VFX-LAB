@@ -27,6 +27,11 @@ export interface SceneOptionsPatch {
   timeScale?: number;
 }
 
+export interface SimTimelineHandler {
+  burst(): void;
+  advanceMs(ms: number): void;
+}
+
 export interface CaptureFrameOutput {
   base64: string;
   canvas: HTMLCanvasElement;
@@ -39,6 +44,7 @@ export class VfxMcpBridgeService {
   private ws: WebSocket | null = null;
   private captureHandler: ((opts?: { debugOverlay?: boolean; includeReference?: boolean }) => CaptureFrameOutput) | null = null;
   private telemetryHandler: (() => EngineTelemetry) | null = null;
+  private timelineHandler: SimTimelineHandler | null = null;
   private cameraHandler: ((preset: CameraPreset, distance: number, targetY: number) => void) | null = null;
   private sceneOptionsHandler: ((opts: SceneOptionsPatch) => void) | null = null;
   private catalogHandler: ((filter?: { category?: string; pack?: string; limit?: number }) => Promise<{ base64: string; catalog: unknown[]; totalAvailable: number; categories: string[] }>) | null = null;
@@ -71,6 +77,28 @@ export class VfxMcpBridgeService {
 
   registerTelemetryHandler(fn: () => EngineTelemetry): void {
     this.telemetryHandler = fn;
+  }
+
+  registerTimelineHandler(handler: SimTimelineHandler): void {
+    this.timelineHandler = handler;
+  }
+
+  /**
+   * Dispara o burst (opcional) e executa `fn` quando a simulação tiver avançado `delayMs`.
+   * Com o timeline registrado, avança de forma síncrona e determinística (não depende do
+   * requestAnimationFrame, que o Chrome pausa em abas ocultas ou janelas cobertas).
+   * Sem ele, mantém o comportamento antigo baseado em tempo real.
+   */
+  private runAtSimTime(triggerBurst: boolean, delayMs: number, fn: () => void): void {
+    const timeline = this.timelineHandler;
+    if (timeline) {
+      if (triggerBurst) timeline.burst();
+      timeline.advanceMs(Math.max(0, delayMs));
+      fn();
+      return;
+    }
+    if (triggerBurst) this.state.requestBurst('ALL');
+    setTimeout(fn, Math.max(0, delayMs));
   }
 
   registerCameraHandler(fn: (preset: CameraPreset, distance: number, targetY: number) => void): void {
@@ -130,9 +158,8 @@ export class VfxMcpBridgeService {
       } else if (msg.type === 'CLEAR_ANNOTATIONS') {
         this.state.clearAnnotations();
       } else if (msg.type === 'CAPTURE_PREVIEW' && this.captureHandler) {
-        if (msg.triggerBurst) this.state.requestBurst('ALL');
         const wait = typeof msg.delayMs === 'number' ? msg.delayMs : (msg.triggerBurst ? 200 : 0);
-        setTimeout(() => {
+        this.runAtSimTime(Boolean(msg.triggerBurst), wait, () => {
           const cap = this.captureHandler!({
             debugOverlay: Boolean(msg.debugOverlay),
             includeReference: Boolean(msg.includeReference),
@@ -147,16 +174,25 @@ export class VfxMcpBridgeService {
             base64: cap.base64,
             telemetry: merged,
           }));
-        }, wait);
+        });
       } else if (msg.type === 'CAPTURE_SEQUENCE' && this.captureHandler && Array.isArray(msg.delaysMs)) {
         const sortedDelays: number[] = [...msg.delaysMs].sort((a, b) => a - b);
-        if (msg.triggerBurst !== false) this.state.requestBurst('ALL');
+        const triggerBurst = msg.triggerBurst !== false;
         const sheetInputs: ContactSheetFrameInput[] = [];
         const frameStats: { delayMs: number; telemetry: unknown }[] = [];
         let completed = 0;
+        const timeline = this.timelineHandler;
+
+        if (timeline) {
+          // Caminho determinístico: avança só a diferença entre um quadro e o próximo.
+          if (triggerBurst) timeline.burst();
+        } else if (triggerBurst) {
+          this.state.requestBurst('ALL');
+        }
+        let simulatedMs = 0;
 
         sortedDelays.forEach((delay, index) => {
-          setTimeout(() => {
+          const captureFrame = () => {
             const cap = this.captureHandler!({
               debugOverlay: Boolean(msg.debugOverlay),
               includeReference: Boolean(msg.includeReference),
@@ -182,12 +218,20 @@ export class VfxMcpBridgeService {
                 frames: frameStats,
               }));
             }
-          }, Math.max(0, delay));
+          };
+
+          if (timeline) {
+            const target = Math.max(0, delay);
+            timeline.advanceMs(target - simulatedMs);
+            simulatedMs = target;
+            captureFrame();
+          } else {
+            setTimeout(captureFrame, Math.max(0, delay));
+          }
         });
       } else if (msg.type === 'COMPARE_SNAPSHOT' && this.captureHandler) {
-        if (msg.triggerBurst) this.state.requestBurst('ALL');
         const wait = typeof msg.delayMs === 'number' ? msg.delayMs : (msg.triggerBurst ? 200 : 0);
-        setTimeout(async () => {
+        this.runAtSimTime(Boolean(msg.triggerBurst), wait, async () => {
           const cap = this.captureHandler!({ debugOverlay: Boolean(msg.debugOverlay) });
           const eng = this.telemetryHandler ? this.telemetryHandler() : null;
           const afterTelemetry = eng ? { ...eng, ...cap.pixelMetrics } : null;
@@ -216,7 +260,7 @@ export class VfxMcpBridgeService {
             before: beforeTelemetry,
             after: afterTelemetry,
           }));
-        }, wait);
+        });
       } else if (msg.type === 'GET_TEXTURE_CATALOG' && this.catalogHandler) {
         this.catalogHandler({ category: msg.category, pack: msg.pack, limit: msg.limit }).then((res) => {
           this.ws?.send(JSON.stringify({

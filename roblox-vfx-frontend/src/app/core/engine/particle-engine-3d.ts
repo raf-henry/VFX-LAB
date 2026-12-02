@@ -106,6 +106,20 @@ export class ParticleEngine3D {
     this.renderer.render();
   }
 
+  /**
+   * Avança a simulação de forma síncrona e determinística, em passos fixos.
+   * Não depende do requestAnimationFrame, então funciona mesmo com a aba
+   * em segundo plano ou a janela coberta (usado pelas capturas da MCP).
+   */
+  advance(seconds: number, step = 1 / 60): void {
+    let remaining = Math.max(0, seconds);
+    while (remaining > 1e-6) {
+      const dt = Math.min(step, remaining);
+      this.updateSimulation(dt * this.timeScale);
+      remaining -= dt;
+    }
+  }
+
   syncLayers(layers: EmitterLayer3D[]): void {
     this.layers = layers;
     this.activeIdsBuffer.clear();

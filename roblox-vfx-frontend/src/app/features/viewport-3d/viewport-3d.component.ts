@@ -283,6 +283,13 @@ export class Viewport3dComponent implements AfterViewInit, OnDestroy {
       })
     );
     this.mcp.registerTelemetryHandler(() => this.engine.getTelemetry());
+    this.mcp.registerTimelineHandler({
+      burst: () => {
+        this.engine.syncLayers(this.state.layers());
+        this.engine.emitAll();
+      },
+      advanceMs: (ms) => this.engine.advance(ms / 1000),
+    });
     this.mcp.registerCameraHandler((p, d, y) => this.renderer.setCameraAngle(p, d, y));
     this.mcp.registerCatalogHandler(async (filter) => {
       let list = this.library.assets();
