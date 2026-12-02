@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Viewport3dComponent } from './features/viewport-3d/viewport-3d.component';
 import { VfxStateService } from './core/state/vfx-state.service';
-import { VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
+import { LibraryAsset, VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
 import { Curve3Point, EmissionShape, TexturePreset } from './core/models/emitter-layer.model';
 import { generateLuauScript } from './core/exporters/luau-exporter';
 import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
@@ -106,12 +106,12 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                   </div>
                   <div class="grid grid-cols-4 gap-1 max-h-44 overflow-y-auto pr-0.5">
                     @for (asset of filteredAssets(); track asset.id) {
-                      <button (click)="state.updateActiveLayer({ textureId: 'lib:' + asset.id })"
-                        [title]="asset.name + ' (' + asset.pack + ')'"
+                      <button (click)="applyLibraryAsset(asset)"
+                        [title]="asset.name + ' (' + asset.pack + ')' + (asset.flipbook ? ' · flipbook ' + asset.flipbook.layout : '')"
                         class="flex flex-col items-center p-1 rounded border transition-colors"
                         [ngClass]="layer.textureId === 'lib:' + asset.id ? 'bg-sky-950 border-sky-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'">
                         <img [src]="asset.url" [alt]="asset.name" class="w-10 h-10 object-contain" loading="lazy" />
-                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.id.replace('kenney_', '').replace('sypho_', '').replace('gemini_', '') }}</span>
+                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.flipbook ? '▶ ' : '' }}{{ asset.id.replace('kenney_', '').replace('sypho_', '').replace('gemini_', '').replace('user_', '') }}</span>
                       </button>
                     }
                   </div>
@@ -292,6 +292,44 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 <span>LockedToPart</span>
               </label>
             </div>
+
+            <!-- Flipbook (Enum.ParticleFlipbookLayout / Mode) -->
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
+              <label class="flex flex-col gap-1">
+                <span>Flipbook</span>
+                <select [ngModel]="layer.flipbookLayout" (ngModelChange)="state.updateActiveLayer({ flipbookLayout: $event })"
+                  class="bg-slate-900 border border-slate-700 rounded px-1 py-1">
+                  <option value="none">Nenhum</option>
+                  <option value="2x2">Grade 2x2</option>
+                  <option value="4x4">Grade 4x4</option>
+                  <option value="8x8">Grade 8x8</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span>Modo</span>
+                <select [ngModel]="layer.flipbookMode" (ngModelChange)="state.updateActiveLayer({ flipbookMode: $event })"
+                  [disabled]="layer.flipbookLayout === 'none'"
+                  class="bg-slate-900 border border-slate-700 rounded px-1 py-1 disabled:opacity-40">
+                  <option value="loop">Loop</option>
+                  <option value="oneshot">OneShot (lifetime)</option>
+                  <option value="pingpong">PingPong</option>
+                  <option value="random">Random</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span>FPS</span>
+                <input type="number" min="1" max="60" step="1" [ngModel]="layer.flipbookFps"
+                  (ngModelChange)="state.updateActiveLayer({ flipbookFps: +$event || 30 })"
+                  [disabled]="layer.flipbookLayout === 'none' || layer.flipbookMode === 'oneshot'"
+                  class="bg-slate-900 border border-slate-700 rounded px-1 py-1 disabled:opacity-40" />
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none pt-4">
+                <input type="checkbox" [ngModel]="layer.flipbookStartRandom"
+                  (ngModelChange)="state.updateActiveLayer({ flipbookStartRandom: !!$event })"
+                  [disabled]="layer.flipbookLayout === 'none'" />
+                <span>Quadro inicial aleatório</span>
+              </label>
+            </div>
           </section>
         }
 
@@ -345,6 +383,20 @@ export class AppComponent {
     public readonly state: VfxStateService,
     public readonly library: VfxAssetLibraryService
   ) {}
+
+  /** Aplica a textura da biblioteca; folhas de flipbook já configuram grade e modo. */
+  applyLibraryAsset(asset: LibraryAsset): void {
+    this.state.updateActiveLayer(
+      asset.flipbook
+        ? {
+            textureId: 'lib:' + asset.id,
+            flipbookLayout: asset.flipbook.layout,
+            flipbookMode: asset.flipbook.mode,
+            ...(asset.flipbook.fps ? { flipbookFps: asset.flipbook.fps } : {}),
+          }
+        : { textureId: 'lib:' + asset.id, flipbookLayout: 'none' }
+    );
+  }
 
   curvePoints(curve: Curve3Point, maxVal: number, invertY: boolean): string {
     const toY = (v: number) => {

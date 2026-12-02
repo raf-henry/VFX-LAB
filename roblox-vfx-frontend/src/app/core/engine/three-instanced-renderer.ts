@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   EmissionShape,
   EmitterLayer3D,
+  FLIPBOOK_GRID,
+  flipbookFrame,
   Particle3D,
   ProceduralTextureSpec,
   RigAnimationMode,
@@ -26,6 +28,7 @@ interface LayerMeshBundle {
   geometry: THREE.PlaneGeometry;
   material: THREE.ShaderMaterial;
   alphaAttr: THREE.InstancedBufferAttribute;
+  frameAttr: THREE.InstancedBufferAttribute;
   additive: boolean;
   textureKey: string;
 }
@@ -38,12 +41,17 @@ interface RigPartRef {
 
 const PARTICLE_VERT_SHADER = `
   attribute float instanceAlpha;
+  attribute float instanceFrame;
+  uniform float uGrid;
   varying vec2 vUv;
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
-    vUv = uv;
+    // Flipbook: quadro 0 = célula superior esquerda, leitura por linhas (igual ao Roblox).
+    float col = mod(instanceFrame, uGrid);
+    float row = floor(instanceFrame / uGrid);
+    vUv = (uv + vec2(col, uGrid - 1.0 - row)) / uGrid;
     #ifdef USE_INSTANCING_COLOR
       vColor = instanceColor;
     #else
@@ -614,9 +622,15 @@ export class ThreeInstancedRenderer {
       const alphaAttr = new THREE.InstancedBufferAttribute(alphaArray, 1);
       alphaAttr.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('instanceAlpha', alphaAttr);
+      const frameAttr = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PARTICLES_PER_LAYER), 1);
+      frameAttr.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('instanceFrame', frameAttr);
 
       const material = new THREE.ShaderMaterial({
-        uniforms: { uMap: { value: this.getTextureByKey(textureKey, preset) } },
+        uniforms: {
+          uMap: { value: this.getTextureByKey(textureKey, preset) },
+          uGrid: { value: 1 },
+        },
         vertexShader: PARTICLE_VERT_SHADER,
         fragmentShader: PARTICLE_FRAG_SHADER,
         transparent: true,
@@ -633,7 +647,7 @@ export class ThreeInstancedRenderer {
         mesh.setColorAt(i, this.tmpColorOut.set(0xffffff));
       }
       this.scene.add(mesh);
-      bundle = { mesh, geometry, material, alphaAttr, additive: layer.additive, textureKey };
+      bundle = { mesh, geometry, material, alphaAttr, frameAttr, additive: layer.additive, textureKey };
       this.layerBundles.set(layer.id, bundle);
     }
     if (bundle.additive !== layer.additive) {
@@ -662,8 +676,11 @@ export class ThreeInstancedRenderer {
 
   updateLayerInstances(layer: EmitterLayer3D, particles: Particle3D[], activeCount: number): void {
     const bundle = this.getOrCreateBundle(layer);
-    const { mesh, alphaAttr } = bundle;
+    const { mesh, alphaAttr, frameAttr } = bundle;
     if (!layer.visible || activeCount === 0) { mesh.count = 0; return; }
+    const grid = FLIPBOOK_GRID[layer.flipbookLayout ?? 'none'] ?? 1;
+    bundle.material.uniforms['uGrid'].value = grid;
+    const frameArray = frameAttr.array as Float32Array;
     const count = Math.min(activeCount, MAX_PARTICLES_PER_LAYER);
     mesh.count = count;
     this.tmpColorStart.set(layer.color.start);
@@ -715,12 +732,14 @@ export class ThreeInstancedRenderer {
       mesh.setMatrixAt(i, this.tmpMatrix);
 
       alphaArray[i] = Math.max(0, Math.min(1, 1 - transparency));
+      frameArray[i] = grid > 1 ? flipbookFrame(layer, p.age, p.lifetime, p.seed ?? 0) : 0;
       this.tmpColorOut.lerpColors(this.tmpColorStart, this.tmpColorEnd, t);
       mesh.setColorAt(i, this.tmpColorOut);
     }
 
     mesh.instanceMatrix.needsUpdate = true;
     alphaAttr.needsUpdate = true;
+    frameAttr.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
 

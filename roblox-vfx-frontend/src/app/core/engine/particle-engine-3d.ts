@@ -113,6 +113,11 @@ export class ParticleEngine3D {
    */
   advance(seconds: number, step = 1 / 60): void {
     let remaining = Math.max(0, seconds);
+    if (remaining <= 1e-6) {
+      // Avanço zero ainda precisa enviar as partículas recém-criadas ao renderer (quadro t = 0).
+      this.updateSimulation(0);
+      return;
+    }
     while (remaining > 1e-6) {
       const dt = Math.min(step, remaining);
       this.updateSimulation(dt * this.timeScale);
@@ -174,7 +179,7 @@ export class ParticleEngine3D {
   private createPreallocatedPool(): LayerPool {
     const particles: Particle3D[] = new Array(MAX_PARTICLES_PER_LAYER);
     for (let i = 0; i < MAX_PARTICLES_PER_LAYER; i++) {
-      particles[i] = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 0, lifetime: 1, rot: 0 };
+      particles[i] = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 0, lifetime: 1, rot: 0, seed: 0 };
     }
     return { particles, activeCount: 0, accumulator: 0 };
   }
@@ -258,6 +263,7 @@ export class ParticleEngine3D {
     p.age = 0;
     p.lifetime = layer.lifetime * (0.85 + Math.random() * 0.3);
     p.rot = layer.rotation > 0 ? Math.random() * layer.rotation * DEG_TO_RAD : 0;
+    p.seed = Math.random();
   }
 
   private updateSimulation(dt: number): void {

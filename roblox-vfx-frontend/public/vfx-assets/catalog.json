@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 145,
+  "count": 152,
   "assets": [
     {
       "id": "kenney_circle_01",
@@ -2086,6 +2086,169 @@
       ],
       "url": "/vfx-assets/gemini/stars/glint_star_glow_00.png",
       "robloxAssetId": ""
+    },
+    {
+      "id": "user_elements_flame_flip4x4",
+      "name": "elements: flame_flip4x4",
+      "pack": "user",
+      "category": "elements",
+      "tags": [
+        "user",
+        "elements",
+        "flipbook-4x4",
+        "mode-oneshot",
+        "flame",
+        "fire",
+        "grow",
+        "fade",
+        "shaded"
+      ],
+      "url": "/vfx-assets/user/elements/flame_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "oneshot"
+      }
+    },
+    {
+      "id": "user_sigils_clock_sigil_flip4x4",
+      "name": "sigils: clock_sigil_flip4x4",
+      "pack": "user",
+      "category": "sigils",
+      "tags": [
+        "user",
+        "sigils",
+        "flipbook-4x4",
+        "mode-oneshot",
+        "clock",
+        "time",
+        "magic-circle",
+        "appear",
+        "fade"
+      ],
+      "url": "/vfx-assets/user/sigils/clock_sigil_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "oneshot"
+      }
+    },
+    {
+      "id": "user_sigils_pentagram_sigil_flip4x4",
+      "name": "sigils: pentagram_sigil_flip4x4",
+      "pack": "user",
+      "category": "sigils",
+      "tags": [
+        "user",
+        "sigils",
+        "flipbook-4x4",
+        "mode-loop",
+        "pentagram",
+        "magic-circle",
+        "rune",
+        "rotate"
+      ],
+      "url": "/vfx-assets/user/sigils/pentagram_sigil_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "loop",
+        "fps": 12
+      }
+    },
+    {
+      "id": "user_impacts_radial_burst_flip4x4",
+      "name": "impacts: radial_burst_flip4x4",
+      "pack": "user",
+      "category": "impacts",
+      "tags": [
+        "user",
+        "impacts",
+        "flipbook-4x4",
+        "mode-oneshot",
+        "radial",
+        "burst",
+        "speed",
+        "streaks",
+        "fade"
+      ],
+      "url": "/vfx-assets/user/impacts/radial_burst_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "oneshot"
+      }
+    },
+    {
+      "id": "user_elements_lightning_flip4x4",
+      "name": "elements: lightning_flip4x4",
+      "pack": "user",
+      "category": "elements",
+      "tags": [
+        "user",
+        "elements",
+        "flipbook-4x4",
+        "mode-loop",
+        "lightning",
+        "electric",
+        "bolt",
+        "crackle"
+      ],
+      "url": "/vfx-assets/user/elements/lightning_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "loop",
+        "fps": 20
+      }
+    },
+    {
+      "id": "user_shapes_kana_glyphs_flip4x4",
+      "name": "shapes: kana_glyphs_flip4x4",
+      "pack": "user",
+      "category": "shapes",
+      "tags": [
+        "user",
+        "shapes",
+        "flipbook-4x4",
+        "mode-random",
+        "glyph",
+        "kana",
+        "japanese",
+        "text",
+        "matrix"
+      ],
+      "url": "/vfx-assets/user/shapes/kana_glyphs_flip4x4.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "4x4",
+        "mode": "random",
+        "fps": 8
+      }
+    },
+    {
+      "id": "user_shapes_matrix_columns_flip2x2",
+      "name": "shapes: matrix_columns_flip2x2",
+      "pack": "user",
+      "category": "shapes",
+      "tags": [
+        "user",
+        "shapes",
+        "flipbook-2x2",
+        "mode-random",
+        "matrix",
+        "code-rain",
+        "kana",
+        "column",
+        "text"
+      ],
+      "url": "/vfx-assets/user/shapes/matrix_columns_flip2x2.png",
+      "robloxAssetId": "",
+      "flipbook": {
+        "layout": "2x2",
+        "mode": "random",
+        "fps": 10
+      }
     }
   ]
 }

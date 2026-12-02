@@ -6,6 +6,8 @@ A entrada mais nova fica no topo. Mantenha cada entrada curta; o detalhe fica no
 ## Pendências abertas
 
 - [ ] Testar `get_vfx_preview` e `compare_vfx_snapshot` com a captura determinística (só `get_vfx_sequence` foi verificada). *(Claude, 2026-12-02)*
+- [ ] Unificar o exportador `.rbxmx` do frontend com o da MCP (o do frontend é a versão antiga e escreve `lib:` cru). *(Claude, 2026-12-02)*
+- [ ] Importar um `.rbxmx` novo no Roblox Studio e conferir os flipbooks (tokens `FlipbookLayout`/`FlipbookMode`). *(Claude, 2026-12-02)*
 - [ ] Importar um `.rbxmx` novo no Roblox Studio e conferir: os Parts `_Shape` seguem o raiz pela `Weld`; o `PlayVfx` dispara os bursts; a orientação do `disc`/`cylinder` bate com o lab. *(Claude, 2026-12-02)*
 
 Ao resolver uma pendência, marque `[x]` e cite o commit.
@@ -23,6 +25,21 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 ```
 
 ---
+
+### 2026-12-02 · [claude] · Suporte a flipbook + pack "user" (7 folhas animadas)
+- **O quê:**
+  - **Flipbook de ponta a ponta:**
+    - Camadas ganharam `flipbookLayout` (none/2x2/4x4/8x8), `flipbookMode` (loop/oneshot/pingpong/random), `flipbookFps` e `flipbookStartRandom`, espelhando `Enum.ParticleFlipbookLayout/Mode` do Roblox.
+    - O simulador anima via atributo de quadro por partícula + UV no shader; `oneshot` segue o lifetime.
+    - Os 3 exportadores (MCP `.rbxmx`, frontend `.rbxmx` e Luau) escrevem `FlipbookLayout`, `FlipbookMode`, `FlipbookFramerate` e `FlipbookStartRandom`.
+    - O inspetor tem controles; escolher um asset de flipbook na biblioteca já configura grade e modo.
+    - `retime_vfx` ajusta o fps.
+  - **Pack `user`:** as 7 folhas enviadas pelo usuário (chama, círculo de relógio, pentagrama, estouro radial, raio, kana, colunas Matrix), convertidas para PNG 1024² com alpha. As colunas Matrix vinham como 4 tiras (4x1, que o Roblox não aceita) e foram rearranjadas em 2x2. O catálogo tem 152 assets e o campo novo `flipbook` ({layout, mode, fps}), repassado pelo `get_texture_catalog`.
+  - **Correção:** a captura em t=0 saía vazia (avanço zero não atualizava as instâncias).
+- **Arquivos:** frontend `emitter-layer.model.ts` (tipos, `flipbookFrame`, enums Roblox), `particle-engine-3d.ts`, `three-instanced-renderer.ts`, `canvas-diagnostics.ts`, `vfx-asset-library.service.ts`, `app.component.ts`, `exporters/*.ts`, `public/vfx-assets/user/**`, `catalog.json`; MCP `vfx-mcp-server.ts` (schema, enum de pack, retime), `rbxmx-exporter.ts`, `vfx-knowledge.ts` (tabela de flipbooks).
+- **Contratos:** `LayerSchema` ganhou 4 campos opcionais com padrão (camadas antigas continuam válidas); `get_texture_catalog` aceita `pack: "user"` e devolve `flipbook` quando houver.
+- **Testado:** `tsc` do frontend, build do MCP, `smoke-check`, teste do exportador; no lab, `oneshot` (relógio e chama), `loop` (raio) e `random` (kana e Matrix) animando na contact sheet; o `.rbxmx` com flipbook passou num parser XML. **Não testado no Studio:** os valores de token dos enums de flipbook (Layout 0–3, Mode 0–3) e os nomes das propriedades, que seguem a API pública mas não foram importados.
+- **Pendências encontradas:** o `.rbxmx` do frontend ainda é o exportador antigo (sem formas, variação, PlayVfx e mapa de texturas) e escreve `lib:...` cru como textura. Vale fazer o botão da interface usar a mesma lógica da MCP.
 
 ### 2026-12-02 · [claude] · Pack "gemini" na biblioteca + captura espera texturas
 - **O quê:** 8 texturas novas geradas no Gemini web (2 folhas 2×2) entram como o pack `gemini` (145 assets no total):

@@ -47,6 +47,7 @@ Projete pensando no que de fato chega ao Studio:
 | \`additive\` | \`LightEmission\` 1 (true) ou 0 (false) | \`LightInfluence\` é sempre 0: o efeito ignora a iluminação do mapa. |
 | \`shape\` + \`shapeRadius\` | \`Shape\` (box, sphere, cylinder, disc) | O emitter vai para um Part \`<Nome>_Shape\` com lado de 2 × shapeRadius, soldado ao raiz. Raio e volume batem com o lab; a orientação do plano do \`disc\` e do eixo do \`cylinder\` deve ser conferida no Studio. |
 | \`lockedToPart\` | \`LockedToPart\` | As partículas seguem o emissor (auras, círculos mágicos presos ao corpo). |
+| \`flipbookLayout\` / \`flipbookMode\` / \`flipbookFps\` / \`flipbookStartRandom\` | \`FlipbookLayout\` (Grid2x2/4x4/8x8), \`FlipbookMode\`, \`FlipbookFramerate\`, \`FlipbookStartRandom\` | Anima uma folha de quadros. \`oneshot\` toca a folha uma vez ao longo do lifetime (ignora o fps); \`loop\`, \`pingpong\` e \`random\` seguem \`flipbookFps\`. Veja "Flipbooks" na seção 6. |
 | \`textureId\` / \`texturePreset\` | \`Texture\` | \`rbxassetid://\` passa direto. \`lib:<id>\`, \`custom:<nome>\` e \`preset:<nome>\` são trocados pelo ID cadastrado em \`texture-asset-ids.json\` (ou no parâmetro \`textureAssetIds\`). Sem ID, viram uma textura genérica do Roblox, e o export lista cada caso. Veja a seção 6. |
 
 ### Limites do simulador (o schema rejeita valores fora deles)
@@ -152,7 +153,7 @@ Use nomes PascalCase descritivos (\`Core_Flash\`, \`Shock_Ring\`, \`Edge_Sparks\
 
 ## 6. Texturas
 
-**Durante o design:** use a biblioteca do lab (\`textureId: "lib:<id>"\`, 145 assets Kenney + SyphoDev + Gemini). Categorias por papel:
+**Durante o design:** use a biblioteca do lab (\`textureId: "lib:<id>"\`, 152 assets Kenney + SyphoDev + Gemini + user). Categorias por papel:
 
 | Papel | Categorias |
 |---|---|
@@ -167,6 +168,24 @@ Use nomes PascalCase descritivos (\`Core_Flash\`, \`Shock_Ring\`, \`Edge_Sparks\
 | Formas e máscaras base | \`shapes\`, \`masks\`, \`elements\` |
 
 Use \`generate_texture\` (voronoi, spiral, burst_rays, soft_cloud, ring_energy) quando nada no catálogo servir.
+
+### Flipbooks (texturas animadas)
+Assets com o campo \`flipbook\` no catálogo (tags \`flipbook-NxN\` e \`mode-...\`) são folhas de quadros. **Sempre** copie \`flipbook.layout\` para \`flipbookLayout\`; sem isso a partícula mostra a folha inteira.
+
+| Asset (pack \`user\`) | Layout | Modo sugerido | Uso |
+|---|---|---|---|
+| \`user_elements_flame_flip4x4\` | 4x4 | \`oneshot\` | Chama que nasce, cresce e se apaga (lifetime 1–2 s) |
+| \`user_sigils_clock_sigil_flip4x4\` | 4x4 | \`oneshot\` | Círculo de relógio (habilidade de tempo) que surge e some |
+| \`user_sigils_pentagram_sigil_flip4x4\` | 4x4 | \`loop\` 12 fps | Pentagrama/runa ativo durante um cast |
+| \`user_impacts_radial_burst_flip4x4\` | 4x4 | \`oneshot\` | Estouro radial de velocidade no impacto |
+| \`user_elements_lightning_flip4x4\` | 4x4 | \`loop\` 20 fps | Raio crepitando (aura elétrica, golpe) |
+| \`user_shapes_kana_glyphs_flip4x4\` | 4x4 | \`random\` 8 fps | Caracteres soltos (código, magia de texto) |
+| \`user_shapes_matrix_columns_flip2x2\` | 2x2 | \`random\` 10 fps | Colunas de "chuva Matrix" |
+
+- \`oneshot\` é o padrão para efeitos com começo e fim: a animação acompanha o lifetime, então ajuste a duração pelo \`lifetime\`.
+- Em \`loop\`/\`random\` com muitas partículas, ligue \`flipbookStartRandom\` para elas não piscarem em sincronia.
+- \`retime_vfx\` também reajusta \`flipbookFps\` (menos em \`oneshot\`).
+- No Roblox, a textura da folha deve ser quadrada (estas têm 1024 px); envie o PNG inteiro, sem recortar.
 
 **Antes de exportar** (\`lib:\` e \`custom:\` só chegam ao Studio se tiverem um ID do Roblox):
 1. Envie o PNG ao Roblox (Asset Manager ou Creator Hub) e copie o ID.

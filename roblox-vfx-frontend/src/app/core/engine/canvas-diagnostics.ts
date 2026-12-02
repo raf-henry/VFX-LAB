@@ -319,8 +319,14 @@ export function buildTextureCatalogBase64(
 }
 
 export async function buildLibraryMosaicBase64(
-  assets: { id: string; name: string; pack: string; category: string; tags: string[]; url: string; robloxAssetId: string }[]
-): Promise<{ base64: string; catalog: { index: number; textureId: string; name: string; pack: string; category: string; tags: string[]; robloxAssetId: string }[] }> {
+  assets: {
+    id: string; name: string; pack: string; category: string; tags: string[]; url: string; robloxAssetId: string;
+    flipbook?: { layout: string; mode: string; fps?: number };
+  }[]
+): Promise<{ base64: string; catalog: {
+  index: number; textureId: string; name: string; pack: string; category: string; tags: string[]; robloxAssetId: string;
+  flipbook?: { layout: string; mode: string; fps?: number };
+}[] }> {
   const loadImg = (url: string) =>
     new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
@@ -368,7 +374,7 @@ export async function buildLibraryMosaicBase64(
 
     ctx.font = '10px monospace';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText(`${item.pack} · ${item.category}`, x + 6, y + 165);
+    ctx.fillText(`${item.pack} · ${item.category}${item.flipbook ? ` · ▶${item.flipbook.layout}` : ''}`, x + 6, y + 165);
 
     return {
       index: i + 1,
@@ -378,6 +384,7 @@ export async function buildLibraryMosaicBase64(
       category: item.category,
       tags: item.tags,
       robloxAssetId: item.robloxAssetId,
+      ...(item.flipbook ? { flipbook: item.flipbook } : {}),
     };
   });
 

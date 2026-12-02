@@ -1,4 +1,4 @@
-import { EmitterLayer3D, TEXTURE_PRESET_ASSETS } from '../models/emitter-layer.model';
+import { EmitterLayer3D, ROBLOX_FLIPBOOK_LAYOUT, ROBLOX_FLIPBOOK_MODE, TEXTURE_PRESET_ASSETS } from '../models/emitter-layer.model';
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
@@ -71,6 +71,12 @@ function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
   const shapeXml = layer.shape && layer.shape !== 'point' && SHAPE_TOKENS[layer.shape] !== undefined
     ? `\n          <token name="Shape">${SHAPE_TOKENS[layer.shape]}</token>`
     : '';
+  const flipbookXml = layer.flipbookLayout && layer.flipbookLayout !== 'none'
+    ? `\n          <token name="FlipbookLayout">${ROBLOX_FLIPBOOK_LAYOUT[layer.flipbookLayout].token}</token>`
+      + `\n          <token name="FlipbookMode">${ROBLOX_FLIPBOOK_MODE[layer.flipbookMode ?? 'loop'].token}</token>`
+      + `\n          <NumberRange name="FlipbookFramerate">${Math.max(1, Math.round(layer.flipbookFps ?? 30))} ${Math.max(1, Math.round(layer.flipbookFps ?? 30))} </NumberRange>`
+      + `\n          <bool name="FlipbookStartRandom">${Boolean(layer.flipbookStartRandom)}</bool>`
+    : '';
 
   return `      <Item class="ParticleEmitter" referent="${refEmitter}">
         <Properties>
@@ -90,7 +96,7 @@ function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
           <token name="Orientation">${orientationToken}</token>
           <float name="Rate">${rate}</float>
           <NumberRange name="RotSpeed">${rotSpeed} ${rotSpeed} </NumberRange>
-          <NumberRange name="Rotation">0 ${rotation} </NumberRange>${shapeXml}
+          <NumberRange name="Rotation">0 ${rotation} </NumberRange>${shapeXml}${flipbookXml}
           <NumberSequence name="Size">${sizeSeq}</NumberSequence>
           <NumberRange name="Speed">${speed} ${speed} </NumberRange>
           <Vector2 name="SpreadAngle">

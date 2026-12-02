@@ -1,4 +1,19 @@
-import { EmitterLayer3D, TEXTURE_PRESET_ASSETS } from '../models/emitter-layer.model';
+import {
+  EmitterLayer3D,
+  ROBLOX_FLIPBOOK_LAYOUT,
+  ROBLOX_FLIPBOOK_MODE,
+  TEXTURE_PRESET_ASSETS,
+} from '../models/emitter-layer.model';
+
+function luauFlipbookLines(v: string, layer: EmitterLayer3D): string {
+  if (!layer.flipbookLayout || layer.flipbookLayout === 'none') return '';
+  const fps = Math.max(1, Math.round(layer.flipbookFps ?? 30));
+  return `
+${v}.FlipbookLayout = Enum.ParticleFlipbookLayout.${ROBLOX_FLIPBOOK_LAYOUT[layer.flipbookLayout].name}
+${v}.FlipbookMode = Enum.ParticleFlipbookMode.${ROBLOX_FLIPBOOK_MODE[layer.flipbookMode ?? 'loop'].name}
+${v}.FlipbookFramerate = NumberRange.new(${fps})
+${v}.FlipbookStartRandom = ${Boolean(layer.flipbookStartRandom)}`;
+}
 
 function hexToRgbTuple(hex: string): string {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -53,7 +68,7 @@ ${v}.Texture = "${textureUrl}"
 ${v}.LightEmission = ${layer.additive ? 1 : 0}
 ${v}.LightInfluence = 0
 ${v}.LockedToPart = ${layer.lockedToPart}
-${v}.Orientation = Enum.ParticleOrientation.${orient}${shapeLine}
+${v}.Orientation = Enum.ParticleOrientation.${orient}${shapeLine}${luauFlipbookLines(v, layer)}
 ${v}:SetAttribute("EmitCount", ${layer.burst})
 ${v}:SetAttribute("EmitDelay", ${layer.emitDelay ?? 0})
 ${v}.Parent = vfxAttachment`;

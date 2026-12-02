@@ -22,6 +22,10 @@ export interface ExportableLayer {
   transparency?: { start: number; mid: number; end: number };
   additive?: boolean;
   lockedToPart?: boolean;
+  flipbookLayout?: 'none' | '2x2' | '4x4' | '8x8';
+  flipbookMode?: 'loop' | 'oneshot' | 'pingpong' | 'random';
+  flipbookFps?: number;
+  flipbookStartRandom?: boolean;
 }
 
 export interface ValidationResult {
@@ -61,6 +65,10 @@ const PRESET_TEXTURES: Record<string, string> = {
   star: 'rbxasset://textures/particles/sparkles_main.dds',
   slash: 'rbxasset://textures/particles/sparkles_main.dds',
 };
+
+/** Enum.ParticleFlipbookLayout / Enum.ParticleFlipbookMode */
+const FLIPBOOK_LAYOUT_TOKENS: Record<string, number> = { none: 0, '2x2': 1, '4x4': 2, '8x8': 3 };
+const FLIPBOOK_MODE_TOKENS: Record<string, number> = { loop: 0, oneshot: 1, pingpong: 2, random: 3 };
 
 /** Enum.ParticleEmitterShape */
 const SHAPE_TOKENS: Record<string, number> = {
@@ -238,6 +246,14 @@ function buildEmitterXml(layer: ExportableLayer, index: number, textureUrl: stri
 
   // Enum.ParticleOrientation: 0 = FacingCamera, 2 = VelocityParallel
   const orientationToken = Math.abs(squash) > 0.05 ? 2 : 0;
+  const flipLayout = FLIPBOOK_LAYOUT_TOKENS[layer.flipbookLayout ?? 'none'] ?? 0;
+  const flipFps = Math.round(clamp(layer.flipbookFps ?? 30, 1, 60, 30));
+  const flipbookXml = flipLayout > 0
+    ? `\n${indent}    <token name="FlipbookLayout">${flipLayout}</token>`
+      + `\n${indent}    <token name="FlipbookMode">${FLIPBOOK_MODE_TOKENS[layer.flipbookMode ?? 'loop'] ?? 0}</token>`
+      + `\n${indent}    <NumberRange name="FlipbookFramerate">${flipFps} ${flipFps} </NumberRange>`
+      + `\n${indent}    <bool name="FlipbookStartRandom">${Boolean(layer.flipbookStartRandom)}</bool>`
+    : '';
   const shapeXml = layer.shape && layer.shape !== 'point' && SHAPE_TOKENS[layer.shape] !== undefined
     ? `\n${indent}    <token name="Shape">${SHAPE_TOKENS[layer.shape]}</token>`
     : '';
@@ -264,7 +280,7 @@ ${i}    <bool name="LockedToPart">${Boolean(layer.lockedToPart)}</bool>
 ${i}    <token name="Orientation">${orientationToken}</token>
 ${i}    <float name="Rate">${rate}</float>
 ${i}    <NumberRange name="RotSpeed">${rotSpeed} ${rotSpeed} </NumberRange>
-${i}    <NumberRange name="Rotation">0 ${rotation} </NumberRange>${shapeXml}
+${i}    <NumberRange name="Rotation">0 ${rotation} </NumberRange>${shapeXml}${flipbookXml}
 ${i}    <NumberSequence name="Size">${sizeSeq}</NumberSequence>
 ${i}    <NumberRange name="Speed">${speedMin} ${speedMax} </NumberRange>
 ${i}    <Vector2 name="SpreadAngle">

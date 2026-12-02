@@ -1,14 +1,23 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { TEXTURE_PRESET_ASSETS, TexturePreset } from '../models/emitter-layer.model';
+import { FlipbookLayout, FlipbookMode, TEXTURE_PRESET_ASSETS, TexturePreset } from '../models/emitter-layer.model';
+
+export interface LibraryAssetFlipbook {
+  layout: Exclude<FlipbookLayout, 'none'>;
+  /** Modo recomendado para a folha (o usuário pode trocar). */
+  mode: FlipbookMode;
+  fps?: number;
+}
 
 export interface LibraryAsset {
   id: string;
   name: string;
-  pack: 'kenney' | 'syphodev' | 'gemini';
+  pack: 'kenney' | 'syphodev' | 'gemini' | 'user';
   category: string;
   tags: string[];
   url: string;
   robloxAssetId: string;
+  /** Presente quando a textura é uma folha de animação (flipbook). */
+  flipbook?: LibraryAssetFlipbook;
 }
 
 const ASSET_IDS_STORAGE_KEY = 'roblox-vfx-lab:asset-ids:v1';

@@ -153,6 +153,16 @@ const LayerSchema = z.object({
   transparency: TransparencySchema.default({ start: 0, mid: 0.25, end: 1 }),
   additive: z.boolean().default(true),
   lockedToPart: z.boolean().default(false),
+  flipbookLayout: z
+    .enum(['none', '2x2', '4x4', '8x8'])
+    .default('none')
+    .describe('Grade do flipbook da textura (Enum.ParticleFlipbookLayout). Use o layout indicado na tag "flipbook-NxN" do catálogo.'),
+  flipbookMode: z
+    .enum(['loop', 'oneshot', 'pingpong', 'random'])
+    .default('loop')
+    .describe('oneshot toca a folha uma vez ao longo do lifetime; loop/pingpong/random seguem flipbookFps.'),
+  flipbookFps: z.number().min(1).max(60).default(30),
+  flipbookStartRandom: z.boolean().default(false),
 });
 
 const server = new McpServer({
@@ -551,6 +561,10 @@ server.tool(
       emitDelay: clamp((l.emitDelay ?? 0) * multiplier, 0, 5),
       rate: clamp(l.rate / multiplier, 0, 200),
       rotSpeed: clamp((l.rotSpeed ?? 0) / multiplier, -360, 360),
+      // oneshot já acompanha o lifetime; os outros modos precisam do fps reajustado
+      ...(l.flipbookLayout && l.flipbookLayout !== 'none' && l.flipbookMode !== 'oneshot'
+        ? { flipbookFps: clamp((l.flipbookFps ?? 30) / multiplier, 1, 60) }
+        : {}),
     }));
     const sent = sendToSimulator({ type: 'SET_LAYERS', layers: lastKnownState, triggerBurst });
     return {
@@ -700,10 +714,10 @@ server.tool(
 // TOOL 18: get_texture_catalog
 server.tool(
   'get_texture_catalog',
-  'Retorna um mosaico visual numerado da biblioteca padrão de 145 assets (Kenney + SyphoDev + Gemini) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
+  'Retorna um mosaico visual numerado da biblioteca padrão de 152 assets (Kenney + SyphoDev + Gemini + user; os de pack user são flipbooks: use o campo flipbook nas camadas) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
   {
     category: z.string().optional().describe('Categoria: all, cracks, elements, flares, impacts, masks, rings, shapes, shards, sigils, slashes, smoke, specks, stars, swirls'),
-    pack: z.enum(['all', 'kenney', 'syphodev', 'gemini']).default('all'),
+    pack: z.enum(['all', 'kenney', 'syphodev', 'gemini', 'user']).default('all'),
     limit: z.number().min(4).max(24).default(16),
   },
   async ({ category, pack, limit }) => {
