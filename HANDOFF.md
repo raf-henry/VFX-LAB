@@ -26,6 +26,21 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · Painel lateral reformulado (estilo ferramenta pro)
+- **O quê:** o painel de camadas e inspetor (à direita) foi redesenhado no estilo dos inspetores do Unity e do Blender:
+  - **Cabeçalho compacto:** Undo/Redo como ícones e Emit como botão principal.
+  - **Presets:** em chips.
+  - **Camadas em estilo outliner:** olho de visibilidade, amostra do gradiente de cor, selos `ADD`/`▶flipbook`/`rate/s` e duplicar/remover ao passar o mouse.
+  - **Inspetor em seções recolhíveis:** Textura, Emissão, Movimento, Tamanho, Transparência, Cor & Render e Flipbook, com resumo no cabeçalho e estado salvo no localStorage (`roblox-vfx-lab:inspector-sections:v1`).
+  - **Propriedades em linhas** "rótulo | slider | campo numérico"; o campo aceita digitação e respeita min/max.
+  - **Galeria em grade 5 colunas** com indicação de flipbook e de asset do Roblox.
+  - **Exportação fixa no rodapé.**
+
+  A lógica e os bindings não mudaram (mesmos métodos do `VfxStateService` e da biblioteca).
+- **Arquivos:** `roblox-vfx-frontend/src/app/app.component.ts` (template, `styles` e helpers: `isOpen`/`toggleSection`, `patchNum`, `patchCurve`, `patchBool`, `colorGradient`, `textureSummary`).
+- **Contratos:** nenhum.
+- **Testado:** `ng build`; visualmente, numa cópia temporária do frontend na porta 4201 com o WebSocket desligado (para não tirar o simulador do usuário do hub): seções, curvas, cor, interruptores, galeria com miniaturas e digitar no Rate (atualiza slider, selo da camada e resumo). Corrigido durante o teste: as setinhas dos campos numéricos cobriam o valor. **Não testado:** no lab do usuário em largura real (a prévia tinha 268 px de largura; o painel real tem 384 px).
+
 ### 2026-12-02 · [claude] · "Adicionar à galeria" para assets rbxassetid://
 - **O quê:** quando a camada usa um `rbxassetid://` que carregou, aparece o formulário "Adicionar à galeria" (nome, categoria; salva o flipbook atual da camada). O asset entra no pack novo `roblox` da galeria:
   - miniatura vem da API do Roblox; nome em verde; botão × para remover, que aparece ao passar o mouse;
