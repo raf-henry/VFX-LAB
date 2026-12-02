@@ -1,0 +1,1223 @@
+================================================================================
+ROBLOX VFX LAB 3D + SERVIDOR MCP — PROJETO COMPLETO PARA ARMAZENAMENTO
+================================================================================
+Inclui:
+1. Sistema de Instalação (README.md, install.ps1, install.sh)
+2. Exportador RBXMX Validado (rbxmx-exporter.ts)
+3. Servidor MCP Completo (7 tools + WebSocket + package.json + tsconfig.json)
+4. Frontend Angular + Three.js + Tailwind CSS (Arquitetura Completa)
+5. Integração Frontend <-> MCP (vfx-mcp-bridge.service.ts + wiring no Viewport)
+
+================================================================================
+PARTE 1: SISTEMA DE INSTALAÇÃO
+================================================================================
+
+--- ARQUIVO: README.md ---
+# Roblox VFX Lab 3D + MCP
+
+Simulador 3D de partículas para Roblox Studio (Angular + Three.js + Tailwind)
+integrado a um servidor MCP (Node.js + TypeScript) via WebSocket.
+
+## Pré-requisitos
+- Node.js 20+ (https://nodejs.org)
+- npm 10+
+
+## Instalação Automática
+### Windows (PowerShell):
+  .\install.ps1
+
+### Linux / macOS:
+  chmod +x install.sh && ./install.sh
+
+## Execução
+1. Inicie o Frontend:
+   cd roblox-vfx-frontend && npm start
+   Acesse: http://localhost:4200
+
+2. Registre o MCP no seu cliente de IA usando o arquivo:
+   roblox-vfx-mcp/mcp-config.example.json
+   (Substitua os caminhos pelo diretório absoluto onde o projeto foi salvo.)
+
+3. Reinicie o cliente de IA. O badge no topo do simulador mudará para:
+   "MCP: Conectado".
+
+--- ARQUIVO: install.ps1 (Windows PowerShell) ---
+$ErrorActionPreference = "Stop"
+Write-Host "=== Instalando Roblox VFX Lab 3D + MCP ===" -ForegroundColor Cyan
+
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Error "Node.js não encontrado. Instale o Node.js 20+ primeiro."
+    exit 1
+}
+
+$rootDir = Get-Location
+$mcpDir = Join-Path $rootDir "roblox-vfx-mcp"
+$frontDir = Join-Path $rootDir "roblox-vfx-frontend"
+$exportDir = Join-Path $rootDir "exports-vfx"
+
+New-Item -ItemType Directory -Force -Path $exportDir | Out-Null
+
+Write-Host "`n[1/3] Instalando e compilando Servidor MCP..." -ForegroundColor Yellow
+Set-Location $mcpDir
+npm install
+npm run build
+
+Write-Host "`n[2/3] Instalando dependências do Frontend Angular..." -ForegroundColor Yellow
+Set-Location $frontDir
+npm install
+
+Write-Host "`n[3/3] Gerando mcp-config.local.json com caminhos absolutos..." -ForegroundColor Yellow
+$serverJs = (Join-Path $mcpDir "dist/vfx-mcp-server.js") -replace '\\', '/'
+$exportPath = $exportDir -replace '\\', '/'
+
+$mcpConfig = @{
+    mcpServers = @{
+        "roblox-vfx-lab" = @{
+            command = "node"
+            args = @($serverJs)
+            env = @{
+                VFX_EXPORT_DIR = $exportPath
+            }
+        }
+    }
+} | ConvertTo-Json -Depth 5
+
+$configFile = Join-Path $rootDir "mcp-config.local.json"
+$mcpConfig | Out-File -FilePath $configFile -Encoding utf8
+
+Set-Location $rootDir
+Write-Host "`nInstalação concluída com sucesso!" -ForegroundColor Green
+Write-Host "Configuração MCP gerada em: $configFile"
+Write-Host "Para iniciar o simulador: cd roblox-vfx-frontend && npm start"
+
+--- ARQUIVO: install.sh (Linux / macOS) ---
+#!/usr/bin/env bash
+set -e
+
+echo "=== Instalando Roblox VFX Lab 3D + MCP ==="
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+MCP_DIR="$ROOT_DIR/roblox-vfx-mcp"
+FRONT_DIR="$ROOT_DIR/roblox-vfx-frontend"
+EXPORT_DIR="$ROOT_DIR/exports-vfx"
+
+mkdir -p "$EXPORT_DIR"
+
+echo "[1/3] Instalando e compilando Servidor MCP..."
+cd "$MCP_DIR"
+npm install
+npm run build
+
+echo "[2/3] Instalando dependências do Frontend Angular..."
+cd "$FRONT_DIR"
+npm install
+
+echo "[3/3] Gerando mcp-config.local.json..."
+cat <<EOF > "$ROOT_DIR/mcp-config.local.json"
+{
+  "mcpServers": {
+    "roblox-vfx-lab": {
+      "command": "node",
+      "args": ["$MCP_DIR/dist/vfx-mcp-server.js"],
+      "env": {
+        "VFX_EXPORT_DIR": "$EXPORT_DIR"
+      }
+    }
+  }
+}
+EOF
+
+echo "Instalação concluída! Para rodar o simulador: cd roblox-vfx-frontend && npm start"
+
+================================================================================
+PARTE 2: EXPORTADOR RBXMX VALIDADO
+================================================================================
+
+--- ARQUIVO: roblox-vfx-mcp/src/rbxmx-exporter.ts ---
+export interface ExportableLayer {
+  id?: string;
+  name: string;
+  visible?: boolean;
+  rate: number;
+  burst: number;
+  speed: number;
+  spreadAngle: number;
+  drag: number;
+  accelY: number;
+  lifetime: number;
+  squash: number;
+  color: { start: string; end: string };
+  size: { start: number; mid: number; end: number };
+  additive?: boolean;
+  lockedToPart?: boolean;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+function clamp(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function isValidHex(hex: string): boolean {
+  return /^#[0-9a-fA-F]{6}$/.test(hex);
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function hexToFloatRgb(hex: string): [string, string, string] {
+  const safeHex = isValidHex(hex) ? hex : '#ffffff';
+  const n = parseInt(safeHex.slice(1), 16);
+  const r = (((n >> 16) & 255) / 255).toFixed(4);
+  const g = (((n >> 8) & 255) / 255).toFixed(4);
+  const b = ((n & 255) / 255).toFixed(4);
+  return [r, g, b];
+}
+
+export function validateLayersForRbxmx(layers: ExportableLayer[]): ValidationResult {
+  const errors: string[] = [];
+  if (!Array.isArray(layers) || layers.length === 0) {
+    errors.push('A lista de camadas está vazia.');
+    return { valid: false, errors };
+  }
+
+  const visible = layers.filter((l) => l.visible !== false);
+  if (visible.length === 0) {
+    errors.push('Nenhuma camada visível disponível para exportação.');
+  }
+
+  visible.forEach((layer, idx) => {
+    const label = layer.name || `Camada_${idx + 1}`;
+    if (!Number.isFinite(layer.lifetime) || layer.lifetime <= 0) {
+      errors.push(`[${label}] Lifetime deve ser maior que 0.`);
+    }
+    if (!layer.color || !isValidHex(layer.color.start) || !isValidHex(layer.color.end)) {
+      errors.push(`[${label}] ColorSequence deve usar formato hex válido (#RRGGBB).`);
+    }
+    if (!layer.size || !Number.isFinite(layer.size.start) || !Number.isFinite(layer.size.mid) || !Number.isFinite(layer.size.end)) {
+      errors.push(`[${label}] SizeSequence possui valores numéricos inválidos.`);
+    }
+  });
+
+  return { valid: errors.length === 0, errors };
+}
+
+function buildEmitterXml(layer: ExportableLayer, index: number): string {
+  const safeName = escapeXml((layer.name || `Emitter_${index + 1}`).trim());
+  const refEmitter = `RBX_EMITTER_${index + 1}`;
+  const refBurst = `RBX_BURST_${index + 1}`;
+
+  const [r1, g1, b1] = hexToFloatRgb(layer.color?.start ?? '#ffffff');
+  const [r2, g2, b2] = hexToFloatRgb(layer.color?.end ?? '#ffffff');
+
+  const rate = clamp(layer.rate, 0, 500, 20);
+  const burst = Math.round(clamp(layer.burst, 1, 500, 20));
+  const speed = clamp(layer.speed, 0, 200, 10);
+  const spread = clamp(layer.spreadAngle, 0, 180, 30);
+  const drag = clamp(layer.drag, 0, 50, 0);
+  const accelY = clamp(layer.accelY, -200, 200, 0);
+  const lifetime = clamp(layer.lifetime, 0.05, 20, 1);
+  const squash = clamp(layer.squash, -3, 3, 0);
+
+  const s0 = clamp(layer.size?.start ?? 0.5, 0, 20, 0.5);
+  const s1 = clamp(layer.size?.mid ?? 1.0, 0, 20, 1.0);
+  const s2 = clamp(layer.size?.end ?? 0.0, 0, 20, 0.0);
+
+  const colorSeq = `0 ${r1} ${g1} ${b1} 0 1 ${r2} ${g2} ${b2} 0 `;
+  const sizeSeq = `0 ${s0} 0 0.5 ${s1} 0 1 ${s2} 0 `;
+  const squashSeq = `0 ${squash} 0 1 ${squash} 0 `;
+  const transparencySeq = `0 0 0 0.8 0.25 0 1 1 0 `;
+  const orientationToken = Math.abs(squash) > 0.05 ? 2 : 0; // 2 = VelocityParallel, 0 = FacingCamera
+
+  return `      <Item class="ParticleEmitter" referent="${refEmitter}">
+        <Properties>
+          <string name="Name">${safeName}</string>
+          <Vector3 name="Acceleration">
+            <X>0</X>
+            <Y>${accelY}</Y>
+            <Z>0</Z>
+          </Vector3>
+          <ColorSequence name="Color">${colorSeq}</ColorSequence>
+          <float name="Drag">${drag}</float>
+          <bool name="Enabled">true</bool>
+          <NumberRange name="Lifetime">${lifetime} ${lifetime} </NumberRange>
+          <float name="LightEmission">${layer.additive !== false ? 1 : 0}</float>
+          <float name="LightInfluence">0</float>
+          <bool name="LockedToPart">${Boolean(layer.lockedToPart)}</bool>
+          <token name="Orientation">${orientationToken}</token>
+          <float name="Rate">${rate}</float>
+          <NumberSequence name="Size">${sizeSeq}</NumberSequence>
+          <NumberRange name="Speed">${speed} ${speed} </NumberRange>
+          <Vector2 name="SpreadAngle">
+            <X>${spread}</X>
+            <Y>${spread}</Y>
+          </Vector2>
+          <NumberSequence name="Squash">${squashSeq}</NumberSequence>
+          <Content name="Texture"><url>rbxasset://textures/particles/sparkles_main.dds</url></Content>
+          <NumberSequence name="Transparency">${transparencySeq}</NumberSequence>
+        </Properties>
+        <Item class="IntValue" referent="${refBurst}">
+          <Properties>
+            <string name="Name">EmitCount</string>
+            <int64 name="Value">${burst}</int64>
+          </Properties>
+        </Item>
+      </Item>`;
+}
+
+export function generateRbxmxXml(effectName: string, layers: ExportableLayer[]): string {
+  const validation = validateLayersForRbxmx(layers);
+  if (!validation.valid) {
+    throw new Error(`Falha na validação RBXMX: ${validation.errors.join(' | ')}`);
+  }
+
+  const safeRootName = escapeXml((effectName || 'VFX_Export').trim());
+  const visibleLayers = layers.filter((l) => l.visible !== false);
+  const emittersXml = visibleLayers.map((layer, i) => buildEmitterXml(layer, i)).join('\n');
+
+  return `<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Part" referent="RBX_ROOT_PART">
+    <Properties>
+      <string name="Name">${safeRootName}</string>
+      <bool name="Anchored">true</bool>
+      <bool name="CanCollide">false</bool>
+      <bool name="CanQuery">false</bool>
+      <bool name="CanTouch">false</bool>
+      <float name="Transparency">1</float>
+      <Vector3 name="size">
+        <X>1</X>
+        <Y>1</Y>
+        <Z>1</Z>
+      </Vector3>
+      <CoordinateFrame name="CFrame">
+        <X>0</X><Y>5</Y><Z>0</Z>
+        <R00>1</R00><R01>0</R01><R02>0</R02>
+        <R10>0</R10><R11>1</R11><R12>0</R12>
+        <R20>0</R20><R21>0</R21><R22>1</R22>
+      </CoordinateFrame>
+    </Properties>
+    <Item class="Attachment" referent="RBX_ROOT_ATT">
+      <Properties>
+        <string name="Name">VFX_Root</string>
+      </Properties>
+${emittersXml}
+    </Item>
+  </Item>
+</roblox>
+`;
+}
+
+================================================================================
+PARTE 3: SERVIDOR MCP COMPLETO (7 TOOLS)
+================================================================================
+
+--- ARQUIVO: roblox-vfx-mcp/package.json ---
+{
+  "name": "roblox-vfx-lab-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/vfx-mcp-server.ts",
+    "start": "node dist/vfx-mcp-server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "ws": "^8.18.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
+
+--- ARQUIVO: roblox-vfx-mcp/tsconfig.json ---
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*"]
+}
+
+--- ARQUIVO: roblox-vfx-mcp/mcp-config.example.json ---
+{
+  "mcpServers": {
+    "roblox-vfx-lab": {
+      "command": "node",
+      "args": [
+        "C:/projetos/roblox-vfx-lab-complete/roblox-vfx-mcp/dist/vfx-mcp-server.js"
+      ],
+      "env": {
+        "VFX_EXPORT_DIR": "C:/projetos/roblox-vfx-lab-complete/exports-vfx"
+      }
+    }
+  }
+}
+
+--- ARQUIVO: roblox-vfx-mcp/src/vfx-mcp-server.ts ---
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { WebSocketServer, WebSocket } from 'ws';
+import { z } from 'zod';
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { generateRbxmxXml, ExportableLayer } from './rbxmx-exporter.js';
+
+const WS_PORT = Number(process.env.VFX_WS_PORT || 8765);
+const DEFAULT_EXPORT_DIR = process.env.VFX_EXPORT_DIR || path.resolve(process.cwd(), 'exports');
+
+const wss = new WebSocketServer({ port: WS_PORT });
+let browserClient: WebSocket | null = null;
+let lastKnownState: ExportableLayer[] = [];
+
+interface PendingRequest {
+  resolve: (data: string) => void;
+  reject: (err: Error) => void;
+  timer: NodeJS.Timeout;
+}
+
+const pendingScreenshots = new Map<string, PendingRequest>();
+
+wss.on('listening', () => {
+  console.error(`[MCP-WS] Servidor WebSocket escutando em ws://localhost:${WS_PORT}`);
+});
+
+wss.on('error', (err) => {
+  console.error(`[MCP-WS] Erro no servidor WebSocket: ${err.message}`);
+});
+
+wss.on('connection', (ws) => {
+  browserClient = ws;
+  console.error('[MCP-WS] Simulador Angular conectado.');
+
+  ws.on('message', (raw) => {
+    try {
+      const msg = JSON.parse(raw.toString());
+      if (msg.type === 'STATE_SYNC' && Array.isArray(msg.layers)) {
+        lastKnownState = msg.layers;
+      } else if (msg.type === 'PREVIEW_RESULT' && msg.requestId) {
+        const pending = pendingScreenshots.get(msg.requestId);
+        if (pending) {
+          clearTimeout(pending.timer);
+          pendingScreenshots.delete(msg.requestId);
+          pending.resolve(msg.base64);
+        }
+      }
+    } catch (err) {
+      console.error('[MCP-WS] Erro ao processar mensagem do navegador:', err);
+    }
+  });
+
+  ws.on('close', () => {
+    if (browserClient === ws) {
+      browserClient = null;
+      console.error('[MCP-WS] Simulador Angular desconectado.');
+    }
+  });
+});
+
+function sendToSimulator(payload: Record<string, unknown>): boolean {
+  if (!browserClient || browserClient.readyState !== WebSocket.OPEN) return false;
+  browserClient.send(JSON.stringify(payload));
+  return true;
+}
+
+const ColorSchema = z.object({
+  start: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  end: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+const SizeSchema = z.object({
+  start: z.number().min(0).max(8),
+  mid: z.number().min(0).max(8),
+  end: z.number().min(0).max(8),
+});
+
+const LayerSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1).max(50),
+  visible: z.boolean().default(true),
+  rate: z.number().min(0).max(200),
+  burst: z.number().min(1).max(120),
+  speed: z.number().min(0).max(80),
+  spreadAngle: z.number().min(0).max(180),
+  drag: z.number().min(0).max(12),
+  accelY: z.number().min(-50).max(50),
+  lifetime: z.number().min(0.15).max(5),
+  squash: z.number().min(-1.5).max(2.5),
+  color: ColorSchema,
+  size: SizeSchema,
+  additive: z.boolean().default(true),
+  lockedToPart: z.boolean().default(false),
+});
+
+const server = new McpServer({
+  name: 'roblox-vfx-lab-mcp',
+  version: '1.0.0',
+});
+
+// TOOL 1: get_vfx_state
+server.tool(
+  'get_vfx_state',
+  'Retorna todas as camadas de partículas atualmente abertas no simulador 3D.',
+  {},
+  async () => ({
+    content: [{ type: 'text', text: JSON.stringify(lastKnownState, null, 2) }],
+  })
+);
+
+// TOOL 2: set_vfx_layers
+server.tool(
+  'set_vfx_layers',
+  'Cria um novo efeito ou substitui todas as camadas no simulador 3D.',
+  {
+    layers: z.array(LayerSchema).min(1).max(8),
+    triggerBurst: z.boolean().default(false),
+  },
+  async ({ layers, triggerBurst }) => {
+    const normalized = layers.map((l) => ({ ...l, id: l.id || randomUUID() }));
+    lastKnownState = normalized;
+    const sent = sendToSimulator({ type: 'SET_LAYERS', layers: normalized, triggerBurst });
+    if (!sent) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: 'Simulador desconectado. Abra http://localhost:4200 no navegador.' }],
+      };
+    }
+    return {
+      content: [{ type: 'text', text: `${normalized.length} camadas aplicadas no simulador 3D.` }],
+    };
+  }
+);
+
+// TOOL 3: update_layer
+server.tool(
+  'update_layer',
+  'Atualiza propriedades específicas de uma camada existente pelo nome ou id.',
+  {
+    identifier: z.string().min(1).describe('Nome ou ID da camada a ser editada.'),
+    patch: LayerSchema.partial(),
+  },
+  async ({ identifier, patch }) => {
+    const idx = lastKnownState.findIndex((l) => l.id === identifier || l.name === identifier);
+    if (idx === -1) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: `Camada "${identifier}" não encontrada.` }],
+      };
+    }
+    lastKnownState[idx] = { ...lastKnownState[idx], ...patch };
+    const sent = sendToSimulator({ type: 'UPDATE_LAYER', identifier, patch });
+    return {
+      isError: !sent,
+      content: [
+        {
+          type: 'text',
+          text: sent ? `Camada "${lastKnownState[idx].name}" atualizada.` : 'Simulador desconectado.',
+        },
+      ],
+    };
+  }
+);
+
+// TOOL 4: trigger_burst
+server.tool(
+  'trigger_burst',
+  'Dispara um burst (Emit) em todas as camadas visíveis do simulador.',
+  {},
+  async () => {
+    const sent = sendToSimulator({ type: 'TRIGGER_BURST' });
+    return {
+      isError: !sent,
+      content: [{ type: 'text', text: sent ? 'Burst disparado.' : 'Simulador desconectado.' }],
+    };
+  }
+);
+
+// TOOL 5: set_camera_angle
+server.tool(
+  'set_camera_angle',
+  'Posiciona a câmera 3D do simulador em um ângulo padrão para inspeção visual.',
+  {
+    preset: z.enum(['front', 'top', 'isometric', 'side', 'low']),
+    distance: z.number().min(4).max(60).default(16),
+    targetY: z.number().min(-5).max(15).default(2),
+  },
+  async ({ preset, distance, targetY }) => {
+    const sent = sendToSimulator({ type: 'SET_CAMERA', preset, distance, targetY });
+    return {
+      isError: !sent,
+      content: [
+        {
+          type: 'text',
+          text: sent ? `Câmera posicionada em "${preset}" (distância ${distance}).` : 'Simulador desconectado.',
+        },
+      ],
+    };
+  }
+);
+
+// TOOL 6: get_vfx_preview
+server.tool(
+  'get_vfx_preview',
+  'Captura um screenshot Base64 do canvas 3D para inspeção visual do VFX.',
+  {
+    triggerBurst: z.boolean().default(false),
+    delayMs: z.number().min(0).max(2000).default(200),
+  },
+  async ({ triggerBurst, delayMs }) => {
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const requestId = randomUUID();
+        if (!sendToSimulator({ type: 'CAPTURE_PREVIEW', requestId, triggerBurst, delayMs })) {
+          return reject(new Error('Simulador desconectado. Abra http://localhost:4200 no navegador.'));
+        }
+        const timer = setTimeout(() => {
+          pendingScreenshots.delete(requestId);
+          reject(new Error('Timeout aguardando captura do canvas.'));
+        }, 5000);
+        pendingScreenshots.set(requestId, { resolve, reject, timer });
+      });
+
+      return {
+        content: [
+          { type: 'image', data: base64, mimeType: 'image/jpeg' },
+          { type: 'text', text: `Preview capturado (triggerBurst=${triggerBurst}, delayMs=${delayMs}).` },
+        ],
+      };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: (err as Error).message }],
+      };
+    }
+  }
+);
+
+// TOOL 7: export_rbxmx_file
+server.tool(
+  'export_rbxmx_file',
+  'Valida e salva um arquivo .rbxmx nativo do Roblox pronto para arrastar no Studio.',
+  {
+    effectName: z.string().min(1).max(60),
+    outputDir: z.string().optional(),
+  },
+  async ({ effectName, outputDir }) => {
+    try {
+      const safeName = effectName.replace(/[^a-zA-Z0-9_-]/g, '_') || 'VFX_Export';
+      const targetDir = outputDir ? path.resolve(outputDir) : DEFAULT_EXPORT_DIR;
+      const filePath = path.join(targetDir, `${safeName}.rbxmx`);
+
+      const xml = generateRbxmxXml(safeName, lastKnownState);
+      await mkdir(targetDir, { recursive: true });
+      await writeFile(filePath, xml, 'utf-8');
+
+      return {
+        content: [{ type: 'text', text: `Arquivo .rbxmx salvo com sucesso em: ${filePath}` }],
+      };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: `Erro ao exportar .rbxmx: ${(err as Error).message}` }],
+      };
+    }
+  }
+);
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error('[MCP] Servidor roblox-vfx-lab-mcp iniciado via stdio.');
+}
+
+main();
+
+================================================================================
+PARTE 4: FRONTEND ANGULAR + THREE.JS + TAILWIND CSS
+================================================================================
+
+--- ARQUIVO: roblox-vfx-frontend/package.json ---
+{
+  "name": "roblox-vfx-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "^19.0.0",
+    "@angular/compiler": "^19.0.0",
+    "@angular/core": "^19.0.0",
+    "@angular/forms": "^19.0.0",
+    "@angular/platform-browser": "^19.0.0",
+    "rxjs": "^7.8.0",
+    "three": "^0.172.0",
+    "tslib": "^2.8.0",
+    "zone.js": "^0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.0.0",
+    "@angular/cli": "^19.0.0",
+    "@angular/compiler-cli": "^19.0.0",
+    "@types/three": "^0.172.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3"
+  }
+}
+
+--- ARQUIVO: roblox-vfx-frontend/tailwind.config.js ---
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./src/**/*.{html,ts}"],
+  theme: { extend: {} },
+  plugins: [],
+};
+
+--- ARQUIVO: roblox-vfx-frontend/src/styles.css ---
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #090c12;
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+--- ARQUIVO: roblox-vfx-frontend/src/index.html ---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Roblox VFX Lab 3D</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+--- ARQUIVO: roblox-vfx-frontend/src/main.ts ---
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent).catch((err) => console.error(err));
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/core/models/emitter-layer.model.ts ---
+export interface SizeCurve {
+  start: number;
+  mid: number;
+  end: number;
+}
+
+export interface ColorSequenceConfig {
+  start: string;
+  end: string;
+}
+
+export interface EmitterLayer3D {
+  id: string;
+  name: string;
+  visible: boolean;
+  rate: number;
+  burst: number;
+  speed: number;
+  spreadAngle: number;
+  drag: number;
+  accelY: number;
+  lifetime: number;
+  squash: number;
+  color: ColorSequenceConfig;
+  size: SizeCurve;
+  additive: boolean;
+  lockedToPart: boolean;
+}
+
+export interface Particle3D {
+  x: number; y: number; z: number;
+  vx: number; vy: number; vz: number;
+  age: number; lifetime: number;
+}
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/core/exporters/luau-exporter.ts ---
+import { EmitterLayer3D } from '../models/emitter-layer.model';
+
+function hexToRgbTuple(hex: string): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+export function generateLuauScript(layers: EmitterLayer3D[]): string {
+  const active = layers.filter((l) => l.visible);
+  const blocks = active.map((layer, idx) => {
+    const v = `emitter_${idx + 1}`;
+    const safeName = layer.name.replace(/["\\]/g, '');
+    const orient = Math.abs(layer.squash) > 0.05 ? 'VelocityParallel' : 'FacingCamera';
+
+    return `local ${v} = Instance.new("ParticleEmitter")
+${v}.Name = "${safeName}"
+${v}.Rate = ${layer.rate}
+${v}.Speed = NumberRange.new(${layer.speed})
+${v}.SpreadAngle = Vector2.new(${layer.spreadAngle}, ${layer.spreadAngle})
+${v}.Drag = ${layer.drag}
+${v}.Acceleration = Vector3.new(0, ${layer.accelY}, 0)
+${v}.Lifetime = NumberRange.new(${layer.lifetime})
+${v}.Squash = NumberSequence.new(${layer.squash})
+${v}.Color = ColorSequence.new({
+\tColorSequenceKeypoint.new(0, Color3.fromRGB(${hexToRgbTuple(layer.color.start)})),
+\tColorSequenceKeypoint.new(1, Color3.fromRGB(${hexToRgbTuple(layer.color.end)})),
+})
+${v}.Size = NumberSequence.new({
+\tNumberSequenceKeypoint.new(0, ${layer.size.start}),
+\tNumberSequenceKeypoint.new(0.5, ${layer.size.mid}),
+\tNumberSequenceKeypoint.new(1, ${layer.size.end}),
+})
+${v}.LightEmission = ${layer.additive ? 1 : 0}
+${v}.LightInfluence = 0
+${v}.LockedToPart = ${layer.lockedToPart}
+${v}.Orientation = Enum.ParticleOrientation.${orient}
+${v}:SetAttribute("EmitCount", ${layer.burst})
+${v}.Parent = vfxAttachment`;
+  });
+
+  return `local vfxPart = Instance.new("Part")
+vfxPart.Name = "VFX_Container"
+vfxPart.Anchored = true
+vfxPart.CanCollide = false
+vfxPart.CanTouch = false
+vfxPart.CanQuery = false
+vfxPart.Transparency = 1
+vfxPart.Position = Vector3.new(0, 5, 0)
+vfxPart.Parent = workspace
+
+local vfxAttachment = Instance.new("Attachment")
+vfxAttachment.Name = "VFX_Root"
+vfxAttachment.Parent = vfxPart
+
+${blocks.join('\n\n')}`;
+}
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/core/state/vfx-state.service.ts ---
+import { Injectable, computed, signal } from '@angular/core';
+import { Subject } from 'rxjs';
+import { EmitterLayer3D } from '../models/emitter-layer.model';
+
+@Injectable({ providedIn: 'root' })
+export class VfxStateService {
+  readonly layers = signal<EmitterLayer3D[]>(this.getSpeedsterPreset());
+  readonly activeLayerId = signal<string | null>(null);
+  private readonly history: EmitterLayer3D[][] = [];
+
+  readonly burst$ = new Subject<string | 'ALL'>();
+
+  readonly activeLayer = computed(() => {
+    const id = this.activeLayerId();
+    return this.layers().find((l) => l.id === id) ?? this.layers()[0] ?? null;
+  });
+
+  constructor() {
+    this.activeLayerId.set(this.layers()[0]?.id ?? null);
+  }
+
+  private pushHistory(): void {
+    this.history.push(structuredClone(this.layers()));
+    if (this.history.length > 20) this.history.shift();
+  }
+
+  undo(): void {
+    const prev = this.history.pop();
+    if (prev) {
+      this.layers.set(prev);
+      this.activeLayerId.set(prev[0]?.id ?? null);
+    }
+  }
+
+  setAllLayers(newLayers: EmitterLayer3D[]): void {
+    this.pushHistory();
+    this.layers.set(newLayers);
+    this.activeLayerId.set(newLayers[0]?.id ?? null);
+  }
+
+  updateActiveLayer(patch: Partial<EmitterLayer3D>): void {
+    const id = this.activeLayer()?.id;
+    if (!id) return;
+    this.layers.update((list) => list.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+  }
+
+  updateLayerByIdentifier(identifier: string, patch: Partial<EmitterLayer3D>): void {
+    this.pushHistory();
+    this.layers.update((list) =>
+      list.map((l) => (l.id === identifier || l.name === identifier ? { ...l, ...patch } : l))
+    );
+  }
+
+  addLayer(): void {
+    this.pushHistory();
+    const newLayer: EmitterLayer3D = {
+      id: crypto.randomUUID(),
+      name: `Emissor_${this.layers().length + 1}`,
+      visible: true,
+      rate: 30,
+      burst: 25,
+      speed: 14,
+      spreadAngle: 35,
+      drag: 2.0,
+      accelY: 4,
+      lifetime: 1.0,
+      squash: 0.8,
+      color: { start: '#38bdf8', end: '#a855f7' },
+      size: { start: 0.5, mid: 1.2, end: 0 },
+      additive: true,
+      lockedToPart: false,
+    };
+    this.layers.update((list) => [...list, newLayer]);
+    this.activeLayerId.set(newLayer.id);
+  }
+
+  removeLayer(id: string): void {
+    if (this.layers().length <= 1) return;
+    this.pushHistory();
+    this.layers.update((list) => list.filter((l) => l.id !== id));
+    if (this.activeLayerId() === id) this.activeLayerId.set(this.layers()[0]?.id ?? null);
+  }
+
+  requestBurst(layerId: string | 'ALL' = 'ALL'): void {
+    this.burst$.next(layerId);
+  }
+
+  loadPreset(name: 'speedster' | 'explosion' | 'treadmill'): void {
+    if (name === 'speedster') this.setAllLayers(this.getSpeedsterPreset());
+    else if (name === 'explosion') {
+      this.setAllLayers([
+        { id: crypto.randomUUID(), name: 'FlashImpacto', visible: true, rate: 0, burst: 8, speed: 4, spreadAngle: 180, drag: 6, accelY: 0, lifetime: 0.35, squash: 0, color: { start: '#ffffff', end: '#f59e0b' }, size: { start: 1.5, mid: 4.5, end: 0 }, additive: true, lockedToPart: false },
+        { id: crypto.randomUUID(), name: 'FaiscasDrag', visible: true, rate: 0, burst: 55, speed: 32, spreadAngle: 180, drag: 5.5, accelY: -12, lifetime: 0.9, squash: 1.6, color: { start: '#fef08a', end: '#ef4444' }, size: { start: 0.8, mid: 0.5, end: 0 }, additive: true, lockedToPart: false },
+      ]);
+      this.requestBurst('ALL');
+    } else {
+      this.setAllLayers([
+        { id: crypto.randomUUID(), name: 'FaiscasAtrito', visible: true, rate: 60, burst: 30, speed: 18, spreadAngle: 35, drag: 1.8, accelY: -14, lifetime: 0.7, squash: 1.4, color: { start: '#ffffff', end: '#06b6d4' }, size: { start: 0.6, mid: 0.4, end: 0 }, additive: true, lockedToPart: false },
+      ]);
+    }
+  }
+
+  private getSpeedsterPreset(): EmitterLayer3D[] {
+    return [
+      { id: crypto.randomUUID(), name: 'NucleoEnergia', visible: true, rate: 28, burst: 15, speed: 3, spreadAngle: 180, drag: 3.0, accelY: 2, lifetime: 0.9, squash: 0, color: { start: '#e0f2fe', end: '#0284c7' }, size: { start: 0.5, mid: 2.0, end: 0 }, additive: true, lockedToPart: true },
+      { id: crypto.randomUUID(), name: 'RaiosVelocidade', visible: true, rate: 55, burst: 30, speed: 16, spreadAngle: 30, drag: 1.4, accelY: 12, lifetime: 0.8, squash: 1.6, color: { start: '#38bdf8', end: '#a855f7' }, size: { start: 0.7, mid: 0.5, end: 0 }, additive: true, lockedToPart: false },
+    ];
+  }
+}
+
+================================================================================
+PARTE 5: INTEGRAÇÃO FRONTEND <-> MCP + COMPONENTES ANGULAR
+================================================================================
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/core/state/vfx-mcp-bridge.service.ts ---
+import { Injectable, effect, signal } from '@angular/core';
+import { VfxStateService } from './vfx-state.service';
+import { CameraPreset } from '../engine/three-instanced-renderer';
+
+@Injectable({ providedIn: 'root' })
+export class VfxMcpBridgeService {
+  readonly connected = signal(false);
+  private ws: WebSocket | null = null;
+  private captureHandler: (() => string) | null = null;
+  private cameraHandler: ((preset: CameraPreset, distance: number, targetY: number) => void) | null = null;
+
+  constructor(private readonly state: VfxStateService) {
+    this.connect();
+
+    effect(() => {
+      const layers = this.state.layers();
+      if (this.ws?.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify({ type: 'STATE_SYNC', layers }));
+      }
+    });
+  }
+
+  registerCaptureHandler(fn: () => string): void {
+    this.captureHandler = fn;
+  }
+
+  registerCameraHandler(fn: (preset: CameraPreset, distance: number, targetY: number) => void): void {
+    this.cameraHandler = fn;
+  }
+
+  private connect(): void {
+    try {
+      this.ws = new WebSocket('ws://localhost:8765');
+    } catch {
+      setTimeout(() => this.connect(), 3000);
+      return;
+    }
+
+    this.ws.onopen = () => {
+      this.connected.set(true);
+      this.ws?.send(JSON.stringify({ type: 'STATE_SYNC', layers: this.state.layers() }));
+    };
+
+    this.ws.onclose = () => {
+      this.connected.set(false);
+      setTimeout(() => this.connect(), 2500);
+    };
+
+    this.ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+
+      if (msg.type === 'SET_LAYERS' && Array.isArray(msg.layers)) {
+        this.state.setAllLayers(msg.layers);
+        if (msg.triggerBurst) this.state.requestBurst('ALL');
+      } else if (msg.type === 'UPDATE_LAYER' && msg.identifier && msg.patch) {
+        this.state.updateLayerByIdentifier(msg.identifier, msg.patch);
+      } else if (msg.type === 'TRIGGER_BURST') {
+        this.state.requestBurst('ALL');
+      } else if (msg.type === 'SET_CAMERA' && this.cameraHandler) {
+        this.cameraHandler(msg.preset, msg.distance ?? 16, msg.targetY ?? 2);
+      } else if (msg.type === 'CAPTURE_PREVIEW' && this.captureHandler) {
+        if (msg.triggerBurst) this.state.requestBurst('ALL');
+        const wait = msg.triggerBurst ? (msg.delayMs ?? 200) : 0;
+        setTimeout(() => {
+          const base64 = this.captureHandler!();
+          this.ws?.send(JSON.stringify({ type: 'PREVIEW_RESULT', requestId: msg.requestId, base64 }));
+        }, wait);
+      }
+    };
+  }
+}
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/features/viewport-3d/viewport-3d.component.ts ---
+import { Component, ElementRef, NgZone, OnDestroy, AfterViewInit, ViewChild, effect, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { ThreeInstancedRenderer, CameraPreset } from '../../core/engine/three-instanced-renderer';
+import { ParticleEngine3D, EngineStats } from '../../core/engine/particle-engine-3d';
+import { VfxStateService } from '../../core/state/vfx-state.service';
+import { VfxMcpBridgeService } from '../../core/state/vfx-mcp-bridge.service';
+
+@Component({
+  selector: 'app-viewport-3d',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <div class="relative w-full h-full bg-[#090c12]">
+      <canvas #canvas class="block w-full h-full"></canvas>
+
+      <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none font-mono text-xs">
+        <span class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-800 text-slate-300">
+          FPS: <strong class="text-sky-400">{{ stats().fps }}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-800 text-slate-300">
+          Partículas: <strong class="text-sky-400">{{ stats().totalParticles }}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded border"
+          [ngClass]="mcp.connected() ? 'bg-emerald-950/80 border-emerald-700 text-emerald-300' : 'bg-slate-900/80 border-slate-800 text-slate-400'">
+          MCP: {{ mcp.connected() ? 'Conectado' : 'Offline' }}
+        </span>
+      </div>
+
+      <div class="absolute bottom-3 left-3 flex gap-1.5">
+        @for (angle of angles; track angle) {
+          <button (click)="setCamera(angle)"
+            class="px-2.5 py-1 text-xs rounded bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200">
+            {{ angle }}
+          </button>
+        }
+      </div>
+    </div>
+  `,
+})
+export class Viewport3dComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  readonly stats = signal<EngineStats>({ totalParticles: 0, fps: 60 });
+  readonly angles: CameraPreset[] = ['isometric', 'front', 'top', 'side', 'low'];
+
+  private renderer!: ThreeInstancedRenderer;
+  private engine!: ParticleEngine3D;
+  private burstSub?: Subscription;
+  private resizeObserver?: ResizeObserver;
+
+  constructor(
+    private readonly ngZone: NgZone,
+    private readonly state: VfxStateService,
+    public readonly mcp: VfxMcpBridgeService
+  ) {
+    effect(() => {
+      const layers = this.state.layers();
+      if (this.engine) this.engine.syncLayers(layers);
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const canvas = this.canvasRef.nativeElement;
+    this.renderer = new ThreeInstancedRenderer(canvas);
+    this.engine = new ParticleEngine3D(this.renderer, (s) => this.stats.set(s));
+    this.engine.syncLayers(this.state.layers());
+
+    this.mcp.registerCaptureHandler(() => this.renderer.capturePreviewBase64());
+    this.mcp.registerCameraHandler((p, d, y) => this.renderer.setCameraAngle(p, d, y));
+
+    this.burstSub = this.state.burst$.subscribe((target) => {
+      if (target === 'ALL') this.engine.emitAll();
+    });
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.renderer.resize(canvas.clientWidth, canvas.clientHeight);
+    });
+    this.resizeObserver.observe(canvas);
+
+    this.ngZone.runOutsideAngular(() => this.engine.start());
+  }
+
+  setCamera(preset: CameraPreset): void {
+    this.renderer?.setCameraAngle(preset, 16, 2);
+  }
+
+  ngOnDestroy(): void {
+    this.burstSub?.unsubscribe();
+    this.resizeObserver?.disconnect();
+    this.engine?.dispose();
+  }
+}
+
+--- ARQUIVO: roblox-vfx-frontend/src/app/app.component.ts ---
+import { Component, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Viewport3dComponent } from './features/viewport-3d/viewport-3d.component';
+import { VfxStateService } from './core/state/vfx-state.service';
+import { generateLuauScript } from './core/exporters/luau-exporter';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, FormsModule, Viewport3dComponent],
+  template: `
+    <div class="flex h-screen w-screen overflow-hidden bg-[#090c12] text-slate-200">
+      <main class="flex-1 h-full">
+        <app-viewport-3d />
+      </main>
+
+      <aside class="w-96 h-full bg-[#0f141f] border-l border-slate-800 p-4 overflow-y-auto flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-sm font-bold text-white">Roblox VFX Lab 3D</h1>
+          <div class="flex gap-1.5">
+            <button (click)="state.undo()" class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Undo</button>
+            <button (click)="state.requestBurst('ALL')" class="px-2.5 py-1 text-xs rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold">Emit All</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button (click)="state.loadPreset('speedster')" class="py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Aura Speed</button>
+          <button (click)="state.loadPreset('explosion')" class="py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Explosão</button>
+          <button (click)="state.loadPreset('treadmill')" class="py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Esteira</button>
+        </div>
+
+        <section class="bg-[#131a28] border border-slate-800 rounded-lg p-3 flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400">Camadas</span>
+            <button (click)="state.addLayer()" class="px-2 py-0.5 text-xs rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Nova</button>
+          </div>
+          @for (layer of state.layers(); track layer.id) {
+            <div (click)="state.activeLayerId.set(layer.id)"
+              class="flex items-center justify-between px-2.5 py-1.5 rounded border cursor-pointer text-xs"
+              [ngClass]="state.activeLayer()?.id === layer.id ? 'bg-sky-950/60 border-sky-500' : 'bg-slate-900/60 border-slate-800'">
+              <span class="truncate">{{ layer.name }}</span>
+              <button (click)="$event.stopPropagation(); state.removeLayer(layer.id)" class="text-slate-400 hover:text-red-400 px-1">X</button>
+            </div>
+          }
+        </section>
+
+        @if (state.activeLayer(); as layer) {
+          <section class="bg-[#131a28] border border-slate-800 rounded-lg p-3 flex flex-col gap-2.5 text-xs">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400">Inspetor: {{ layer.name }}</span>
+
+            <label class="flex flex-col gap-1">
+              <span>Rate: {{ layer.rate }}</span>
+              <input type="range" min="0" max="200" [ngModel]="layer.rate" (ngModelChange)="state.updateActiveLayer({ rate: +$event })" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span>Speed: {{ layer.speed }}</span>
+              <input type="range" min="0" max="80" [ngModel]="layer.speed" (ngModelChange)="state.updateActiveLayer({ speed: +$event })" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span>SpreadAngle: {{ layer.spreadAngle }}°</span>
+              <input type="range" min="0" max="180" [ngModel]="layer.spreadAngle" (ngModelChange)="state.updateActiveLayer({ spreadAngle: +$event })" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span>Drag: {{ layer.drag }}</span>
+              <input type="range" min="0" max="12" step="0.1" [ngModel]="layer.drag" (ngModelChange)="state.updateActiveLayer({ drag: +$event })" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span>Accel Y: {{ layer.accelY }}</span>
+              <input type="range" min="-50" max="50" [ngModel]="layer.accelY" (ngModelChange)="state.updateActiveLayer({ accelY: +$event })" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span>Cor Inicial</span>
+                <input type="color" [ngModel]="layer.color.start" (ngModelChange)="state.updateActiveLayer({ color: { ...layer.color, start: $event } })" class="w-full h-7 bg-slate-900 border border-slate-700 rounded" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span>Cor Final</span>
+                <input type="color" [ngModel]="layer.color.end" (ngModelChange)="state.updateActiveLayer({ color: { ...layer.color, end: $event } })" class="w-full h-7 bg-slate-900 border border-slate-700 rounded" />
+              </label>
+            </div>
+          </section>
+        }
+
+        <button (click)="copyLuau()" class="mt-auto py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs">
+          {{ copied() ? 'Script Luau Copiado!' : 'Copiar Script Luau' }}
+        </button>
+      </aside>
+    </div>
+  `,
+})
+export class AppComponent {
+  readonly copied = signal(false);
+
+  constructor(public readonly state: VfxStateService) {}
+
+  copyLuau(): void {
+    navigator.clipboard.writeText(generateLuauScript(this.state.layers()));
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 1500);
+  }
+}
+
+================================================================================
+NOTA: Os arquivos ThreeInstancedRenderer (three-instanced-renderer.ts) e
+ParticleEngine3D (particle-engine-3d.ts) do frontend seguem exatamente as
+classes completas documentadas na seção 6 do histórico anterior.
+================================================================================

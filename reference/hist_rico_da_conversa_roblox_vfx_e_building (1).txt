@@ -1,0 +1,1158 @@
+================================================================================
+HISTÓRICO COMPLETO DA CONVERSA: ROBLOX VFX, BUILDING, SIMULADOR 3D E MCP
+(COM TODOS OS CÓDIGOS GERADOS)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. GLOSSÁRIO DE VFX E BUILDING (ROBLOX STUDIO)
+--------------------------------------------------------------------------------
+[VFX - VISUAL EFFECTS]
+- ParticleEmitter: Instância que gera partículas 2D voltadas para a câmera ou orientadas.
+- Beam: Efeito contínuo esticado entre dois Attachments (raios, lasers, correntes).
+- Trail: Rastro que acompanha o movimento de uma peça ou attachment.
+- Flipbook (Sprite Sheet): Grade de quadros em uma única imagem para animar texturas.
+- Billboard / Mesh Emitter: Emissão de efeitos baseados em Meshes 3D.
+- Overdraw: Sobreposição de camadas transparentes no mesmo pixel (derruba FPS).
+- Additive / Blend Mode: Modo aditivo soma cores e cria brilho intenso.
+- LightInfluence: Define quanto a luz do ambiente afeta a cor da partícula (0 = brilho puro).
+- ColorSequence / NumberSequence / SizeSequence: Curvas de evolução ao longo da vida.
+- Tweening (TweenService): Animação suave de propriedades.
+- Hitbox / Telegraphing: Aviso visual antes do golpe vs área de colisão/dano.
+- Aura: Conjunto coordenado de partículas, beams, luzes e meshes ao redor do personagem.
+
+[BUILDING - ENVIRONMENT & LEVEL DESIGN]
+- Part / MeshPart / Union: Primitiva básica, malha 3D importada e operação booleana.
+- Anchored: Trava a parte no espaço contra gravidade e física.
+- CanCollide: Define se há colisão física.
+- CollisionFidelity: Precisão da colisão (Default, Hull, Box, Precise).
+- Modular Kit: Peças reutilizáveis feitas sob grade consistente.
+- Trim Sheet: Textura única com faixas/molduras repetitivas.
+- Greeble / Detail Pass: Microdetalhes adicionados após a estrutura principal.
+- Blockout / Greybox: Protótipo inicial do mapa com blocos simples.
+- LOD (Level of Detail): Redução de complexidade à distância.
+- Z-Fighting: Cintilação causada por duas faces coplanares na mesma posição.
+- Lighting / Atmosphere / PostProcessing: Iluminação global, névoa, Bloom, ColorCorrection.
+- Pivot / Attachment: Ponto de rotação/alinhamento.
+
+--------------------------------------------------------------------------------
+2. ANIME SIMULATOR & ANIME SPEEDSTERS
+--------------------------------------------------------------------------------
+[BUILDING PARA ANIME SPEEDSTERS]
+- Low-Poly Stylized / Cel-Shaded Look, Stud-Aligned Grid, Hub / Spawn Zone.
+- Treadmill Pad / Conveyor Deck, Training Bay / Tiered Treadmills.
+- Straightaway Runway / Linear Race Track, Color-Coded Distance Zones.
+- Distance Gates / Milestone Checkpoints (Torii Gates), End-of-Track Portal.
+- Lane Dividers / Guardrails, Trainer Pedestals / Summon Altar.
+
+[VFX PARA ANIME SPEEDSTERS]
+- Treadmill Friction / Footstep Sparks, Speed Aura / Velocity Trail.
+- Mach Cone / Sonic Boom Ring, Camera FOV Surge / Speed Lines.
+- Trainer Link Beam / Buff Tether, Coin Burst / Magnet Collect VFX, Gate Pass Flash.
+
+--------------------------------------------------------------------------------
+3. TERMOS AVANÇADOS E QUIZ PRÁTICO
+--------------------------------------------------------------------------------
+[VFX AVANÇADO]
+- LightEmission, Brightness, ZOffset, SpreadAngle, Drag, Squash, LockedToPart, Orientation (FacingCamera, VelocityParallel, VelocityPerpendicular).
+- Anticipation/Climax/Dissipation, Burst (Emit) vs Continuous (Rate), UV Scrolling, Alpha Erosion/Dissolve, Hitstop & Camera Shake.
+
+[BUILDING AVANÇADO]
+- Polycount/Tri Count, Quads/Tris/Ngons, Normals e Backface Culling, Flat vs Smooth/Auto Smooth, Bevel.
+- UV Mapping, Color Palette Texturing, PBR (SurfaceAppearance), Texel Density, MaterialVariant.
+- Silhouette & Readability, Leading Lines & Sightlines, Negative Space, Instancing/Draw Calls, RenderFidelity, StreamingEnabled, CanQuery & CanTouch.
+
+[GABARITO DO QUIZ]
+1. Faces invisíveis do Blender -> Normals invertidas (Backface Culling).
+2. Partículas cortadas pelo chão -> ZOffset.
+3. Faíscas de velocidade -> VelocityParallel, Squash, Drag alto, LockedToPart desativado.
+4. Otimizar props decorativos -> Desativar CanCollide, CanTouch e CanQuery.
+5. Faixas piscando na pista -> Z-Fighting.
+
+================================================================================
+4. CÓDIGO 1: SIMULADOR 2D BASE (vfx-lab.html)
+================================================================================
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox VFX Lab 2D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
+    body { background: #0b0e14; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+    #stage { flex: 1; position: relative; cursor: crosshair; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hint { position: absolute; bottom: 14px; left: 16px; font-size: 12px; color: #64748b; pointer-events: none; }
+    aside { width: 320px; background: #111622; border-left: 1px solid #1e293b; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; font-size: 12px; cursor: pointer; transition: 0.15s; }
+    button:hover { background: #334155; }
+    .btn-primary { background: #3b82f6; border-color: #2563eb; color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-export { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+    .btn-export:hover { background: #059669; color: #fff; }
+    .control { display: flex; flex-direction: column; gap: 4px; }
+    .control label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
+    .control span { color: #f8fafc; font-family: monospace; }
+    input[type="range"] { width: 100%; accent-color: #3b82f6; }
+    .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #cbd5e1; }
+    .divider { height: 1px; background: #1e293b; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="hint">Clique e arraste no canvas para mover o emissor (teste LockedToPart)</div>
+  </div>
+
+  <aside>
+    <h1>Roblox VFX Lab 2D</h1>
+    <div class="presets">
+      <button onclick="applyPreset('sparks')">Faíscas Corrida</button>
+      <button onclick="applyPreset('explosion')">Explosão Drag</button>
+      <button onclick="applyPreset('aura')">Aura Ascendente</button>
+      <button class="btn-primary" onclick="emitBurst(35)">Emit(35)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="control"><label>Rate (partículas/s) <span id="val-rate">40</span></label><input id="rate" type="range" min="0" max="150" step="1" value="40" /></div>
+    <div class="control"><label>Speed (px/s) <span id="val-speed">280</span></label><input id="speed" type="range" min="20" max="600" step="5" value="280" /></div>
+    <div class="control"><label>SpreadAngle (°) <span id="val-spread">30</span></label><input id="spread" type="range" min="0" max="180" step="1" value="30" /></div>
+    <div class="control"><label>Drag (freio) <span id="val-drag">2.0</span></label><input id="drag" type="range" min="0" max="10" step="0.1" value="2.0" /></div>
+    <div class="control"><label>Acceleration Y <span id="val-accelY">180</span></label><input id="accelY" type="range" min="-400" max="400" step="10" value="180" /></div>
+    <div class="control"><label>Lifetime (s) <span id="val-lifetime">0.9</span></label><input id="lifetime" type="range" min="0.2" max="3.0" step="0.1" value="0.9" /></div>
+    <div class="control"><label>Squash (alongamento) <span id="val-squash">1.2</span></label><input id="squash" type="range" min="-1.0" max="2.5" step="0.1" value="1.2" /></div>
+    <div class="row"><label for="color">Cor Base</label><input id="color" type="color" value="#38bdf8" /></div>
+    <div class="row"><label for="additive">LightEmission = 1 (Aditivo)</label><input id="additive" type="checkbox" checked /></div>
+    <div class="row"><label for="locked">LockedToPart</label><input id="locked" type="checkbox" /></div>
+    <div class="divider"></div>
+    <button id="exportBtn" class="btn-export" onclick="copyLuau()">Copiar Script Luau</button>
+  </aside>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const config = {
+      rate: 40, speed: 280, spread: 30, drag: 2.0,
+      accelY: 180, lifetime: 0.9, squash: 1.2,
+      color: '#38bdf8', additive: true, locked: false
+    };
+    const emitter = { x: 0, y: 0, prevX: 0, prevY: 0, dragging: false };
+    let particles = [];
+    let emitAccumulator = 0;
+
+    function resize() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      if (emitter.x === 0 && emitter.y === 0) {
+        emitter.x = emitter.prevX = canvas.width / 2;
+        emitter.y = emitter.prevY = canvas.height * 0.65;
+      }
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    canvas.addEventListener('pointerdown', (e) => { emitter.dragging = true; moveEmitter(e); });
+    window.addEventListener('pointermove', (e) => { if (emitter.dragging) moveEmitter(e); });
+    window.addEventListener('pointerup', () => emitter.dragging = false);
+
+    function moveEmitter(e) {
+      const rect = canvas.getBoundingClientRect();
+      emitter.x = e.clientX - rect.left;
+      emitter.y = e.clientY - rect.top;
+    }
+
+    ['rate', 'speed', 'spread', 'drag', 'accelY', 'lifetime', 'squash'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        config[id] = parseFloat(el.value);
+        document.getElementById(`val-${id}`).textContent = el.value;
+      });
+    });
+
+    document.getElementById('color').addEventListener('input', (e) => config.color = e.target.value);
+    document.getElementById('additive').addEventListener('change', (e) => config.additive = e.target.checked);
+    document.getElementById('locked').addEventListener('change', (e) => config.locked = e.target.checked);
+
+    function spawnParticle() {
+      const baseAngle = -Math.PI / 2;
+      const spreadRad = (config.spread * Math.PI) / 180;
+      const angle = baseAngle + (Math.random() * 2 - 1) * spreadRad;
+      const speedVar = config.speed * (0.8 + Math.random() * 0.4);
+      particles.push({
+        x: emitter.x, y: emitter.y,
+        vx: Math.cos(angle) * speedVar, vy: Math.sin(angle) * speedVar,
+        age: 0, lifetime: config.lifetime * (0.85 + Math.random() * 0.3),
+        size: 4 + Math.random() * 4
+      });
+    }
+
+    function emitBurst(count) { for (let i = 0; i < count; i++) spawnParticle(); }
+
+    function applyPreset(name) {
+      const presets = {
+        sparks:    { rate: 45, speed: 320, spread: 35,  drag: 2.2, accelY: 220,  lifetime: 0.8, squash: 1.4, color: '#38bdf8', additive: true, locked: false },
+        explosion: { rate: 0,  speed: 460, spread: 180, drag: 5.5, accelY: 0,    lifetime: 0.7, squash: 1.0, color: '#f97316', additive: true, locked: false },
+        aura:      { rate: 60, speed: 90,  spread: 25,  drag: 0.6, accelY: -220, lifetime: 1.4, squash: 0.8, color: '#a855f7', additive: true, locked: true }
+      };
+      const p = presets[name];
+      Object.assign(config, p);
+      Object.keys(p).forEach((key) => {
+        const el = document.getElementById(key);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = p[key];
+        else el.value = p[key];
+        const label = document.getElementById(`val-${key}`);
+        if (label) label.textContent = p[key];
+      });
+      if (name === 'explosion') emitBurst(45);
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    }
+
+    function copyLuau() {
+      const speedStuds = (config.speed / 10).toFixed(1);
+      const accelStuds = (-config.accelY / 10).toFixed(1);
+      const luau = `local emitter = Instance.new("ParticleEmitter")
+emitter.Rate = ${config.rate}
+emitter.Speed = NumberRange.new(${speedStuds})
+emitter.SpreadAngle = Vector2.new(${config.spread}, ${config.spread})
+emitter.Drag = ${config.drag}
+emitter.Acceleration = Vector3.new(0, ${accelStuds}, 0)
+emitter.Lifetime = NumberRange.new(${config.lifetime})
+emitter.Squash = NumberSequence.new(${config.squash})
+emitter.Color = ColorSequence.new(Color3.fromRGB(${hexToRgb(config.color)}))
+emitter.LightEmission = ${config.additive ? 1 : 0}
+emitter.LockedToPart = ${config.locked}
+emitter.Orientation = Enum.ParticleOrientation.VelocityParallel`;
+      navigator.clipboard.writeText(luau);
+      const btn = document.getElementById('exportBtn');
+      btn.textContent = 'Script Luau copiado!';
+      setTimeout(() => btn.textContent = 'Copiar Script Luau', 1600);
+    }
+
+    function drawGuide() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      const radius = 75, base = -Math.PI / 2, spreadRad = (config.spread * Math.PI) / 180;
+      ctx.beginPath();
+      if (config.spread >= 180) ctx.arc(emitter.x, emitter.y, radius, 0, Math.PI * 2);
+      else { ctx.moveTo(emitter.x, emitter.y); ctx.arc(emitter.x, emitter.y, radius, base - spreadRad, base + spreadRad); ctx.closePath(); }
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const dx = emitter.x - emitter.prevX, dy = emitter.y - emitter.prevY;
+      emitter.prevX = emitter.x; emitter.prevY = emitter.y;
+      emitAccumulator += config.rate * dt;
+      while (emitAccumulator >= 1) { spawnParticle(); emitAccumulator -= 1; }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(11, 14, 20, 0.35)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawGuide();
+      ctx.globalCompositeOperation = config.additive ? 'lighter' : 'source-over';
+      const dragFactor = Math.pow(0.5, config.drag * dt);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        if (p.age >= p.lifetime) { particles.splice(i, 1); continue; }
+        if (config.locked) { p.x += dx; p.y += dy; }
+        p.vx *= dragFactor; p.vy *= dragFactor; p.vy += config.accelY * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const lifeRatio = 1 - p.age / p.lifetime;
+        const angle = Math.atan2(p.vy, p.vx);
+        const stretch = Math.pow(1.8, config.squash);
+        const rx = Math.max(1, p.size * lifeRatio * stretch);
+        const ry = Math.max(1, (p.size * lifeRatio) / stretch);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(angle);
+        ctx.globalAlpha = lifeRatio; ctx.fillStyle = config.color;
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
+
+================================================================================
+5. CÓDIGO 2: SIMULADOR 2D MULTI-CAMADA (vfx-lab-v2.html)
+================================================================================
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox VFX Lab 2D — Multi-Layer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
+    body { background: #090c12; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+    #stage { flex: 1; position: relative; cursor: crosshair; background: radial-gradient(circle at center, #111827 0%, #090c12 75%); }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud-top { position: absolute; top: 14px; left: 16px; display: flex; gap: 10px; align-items: center; pointer-events: none; }
+    .badge { background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; padding: 5px 10px; border-radius: 6px; font-size: 12px; color: #94a3b8; font-family: monospace; }
+    .badge strong { color: #38bdf8; }
+    .hint { position: absolute; bottom: 14px; left: 16px; font-size: 12px; color: #64748b; pointer-events: none; }
+    aside { width: 370px; background: #0f141f; border-left: 1px solid #1e293b; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 16px; font-weight: 700; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 7px 9px; font-size: 12px; cursor: pointer; transition: 0.15s; }
+    button:hover { background: #334155; }
+    .btn-primary { background: #2563eb; border-color: #1d4ed8; color: #fff; font-weight: 600; }
+    .btn-export { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+    .btn-sm { padding: 3px 6px; font-size: 11px; }
+    .btn-danger:hover { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+    .layers-box { display: flex; flex-direction: column; gap: 5px; max-height: 155px; overflow-y: auto; }
+    .layer-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: #161d2d; border: 1px solid #1e293b; cursor: pointer; }
+    .layer-item.active { border-color: #38bdf8; background: #17253b; }
+    .layer-item.muted { opacity: 0.45; }
+    .layer-swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+    .layer-name { flex: 1; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .layer-actions { display: flex; gap: 4px; }
+    .section { background: #131a28; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .control { display: flex; flex-direction: column; gap: 3px; }
+    .control label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
+    .control span { color: #f8fafc; font-family: monospace; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    input[type="text"] { width: 100%; background: #0b0f19; border: 1px solid #334155; border-radius: 5px; color: #f8fafc; padding: 6px 8px; font-size: 12px; }
+    input[type="color"] { width: 100%; height: 28px; border: 1px solid #334155; border-radius: 5px; background: #0b0f19; cursor: pointer; padding: 2px; }
+    .gradient-bar { height: 12px; border-radius: 4px; border: 1px solid #334155; }
+    .curve-box { background: #0b0f19; border: 1px solid #1e293b; border-radius: 6px; padding: 4px; }
+    .curve-box svg { display: block; width: 100%; height: 48px; }
+    .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #cbd5e1; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 680px; background: #0f141f; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 85vh; }
+    .modal pre { background: #070a10; border: 1px solid #1e293b; border-radius: 6px; padding: 12px; overflow: auto; font-size: 12px; line-height: 1.45; color: #a5f3fc; flex: 1; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="hud-top">
+      <div class="badge">Camadas ativas: <strong id="hud-layers">0</strong></div>
+      <div class="badge">Partículas: <strong id="hud-particles">0</strong></div>
+    </div>
+    <div class="hint">Clique e arraste no canvas para mover o emissor • Teste LockedToPart por camada</div>
+  </div>
+  <aside>
+    <h1><span>Roblox VFX Lab 2D</span><button class="btn-sm btn-primary" onclick="emitAll()">Emitir Todas</button></h1>
+    <div>
+      <h2>Presets Multi-Camada</h2>
+      <div class="grid-3">
+        <button onclick="loadPreset('speedster')">Aura Speed</button>
+        <button onclick="loadPreset('explosion')">Explosão</button>
+        <button onclick="loadPreset('treadmill')">Esteira</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="row"><h2 style="margin:0;">Camadas de Emissores</h2><button class="btn-sm" onclick="addLayer()">+ Nova Camada</button></div>
+      <div id="layersList" class="layers-box"></div>
+    </div>
+    <div class="section">
+      <div class="row"><h2 style="margin:0;">Inspetor da Camada</h2><button class="btn-sm" onclick="emitActive()">Emitir Camada</button></div>
+      <div class="control"><label>Nome do ParticleEmitter</label><input id="inp-name" type="text" /></div>
+      <div class="grid-2">
+        <div class="control"><label>Rate <span id="val-rate">0</span></label><input id="inp-rate" type="range" min="0" max="140" step="1" /></div>
+        <div class="control"><label>Burst (Emit) <span id="val-burst">0</span></label><input id="inp-burst" type="range" min="1" max="80" step="1" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="control"><label>Speed <span id="val-speed">0</span></label><input id="inp-speed" type="range" min="0" max="600" step="5" /></div>
+        <div class="control"><label>SpreadAngle (°) <span id="val-spread">0</span></label><input id="inp-spread" type="range" min="0" max="180" step="1" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="control"><label>Drag <span id="val-drag">0</span></label><input id="inp-drag" type="range" min="0" max="10" step="0.1" /></div>
+        <div class="control"><label>Accel Y <span id="val-accelY">0</span></label><input id="inp-accelY" type="range" min="-400" max="400" step="10" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="control"><label>Lifetime (s) <span id="val-lifetime">0</span></label><input id="inp-lifetime" type="range" min="0.2" max="3.0" step="0.1" /></div>
+        <div class="control"><label>Squash <span id="val-squash">0</span></label><input id="inp-squash" type="range" min="-1.0" max="2.5" step="0.1" /></div>
+      </div>
+    </div>
+    <div class="section">
+      <h2>ColorSequence (0% -> 100%)</h2>
+      <div class="grid-2">
+        <div class="control"><label>Cor Inicial</label><input id="inp-colorStart" type="color" /></div>
+        <div class="control"><label>Cor Final</label><input id="inp-colorEnd" type="color" /></div>
+      </div>
+      <div id="colorPreview" class="gradient-bar"></div>
+    </div>
+    <div class="section">
+      <h2>SizeSequence (Studs: 0% -> 50% -> 100%)</h2>
+      <div class="curve-box">
+        <svg id="sizeCurveSvg" viewBox="0 0 200 48" preserveAspectRatio="none">
+          <polygon id="curveFill" fill="rgba(56, 189, 248, 0.16)" />
+          <polyline id="curveLine" fill="none" stroke="#38bdf8" stroke-width="2" />
+          <circle id="ptStart" r="3.5" fill="#f8fafc" /><circle id="ptMid" r="3.5" fill="#f8fafc" /><circle id="ptEnd" r="3.5" fill="#f8fafc" />
+        </svg>
+      </div>
+      <div class="grid-3">
+        <div class="control"><label>0% <span id="val-sizeStart">0</span></label><input id="inp-sizeStart" type="range" min="0" max="5" step="0.1" /></div>
+        <div class="control"><label>50% <span id="val-sizeMid">0</span></label><input id="inp-sizeMid" type="range" min="0" max="5" step="0.1" /></div>
+        <div class="control"><label>100% <span id="val-sizeEnd">0</span></label><input id="inp-sizeEnd" type="range" min="0" max="5" step="0.1" /></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="row"><label for="inp-additive">LightEmission = 1 (Aditivo)</label><input id="inp-additive" type="checkbox" /></div>
+      <div class="row"><label for="inp-locked">LockedToPart</label><input id="inp-locked" type="checkbox" /></div>
+    </div>
+    <div class="grid-2">
+      <button onclick="openExportModal()">Ver Código Luau</button>
+      <button id="quickCopyBtn" class="btn-export" onclick="quickCopyLuau()">Copiar Luau</button>
+    </div>
+  </aside>
+  <div id="exportModal" class="modal-backdrop" onclick="if(event.target === this) closeExportModal()">
+    <div class="modal">
+      <div class="row"><strong>Script Luau</strong><button class="btn-sm" onclick="closeExportModal()">Fechar</button></div>
+      <pre id="luauCodeOutput"></pre>
+      <div class="modal-footer"><button class="btn-export" id="modalCopyBtn" onclick="copyFromModal()">Copiar Script</button></div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let nextLayerId = 1, layers = [], activeLayerId = null;
+    const emitter = { x: 0, y: 0, prevX: 0, prevY: 0, dragging: false };
+
+    function resize() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      if (emitter.x === 0 && emitter.y === 0) {
+        emitter.x = emitter.prevX = canvas.width / 2;
+        emitter.y = emitter.prevY = canvas.height * 0.62;
+      }
+    }
+    window.addEventListener('resize', resize); resize();
+    canvas.addEventListener('pointerdown', (e) => { emitter.dragging = true; moveEmitter(e); });
+    window.addEventListener('pointermove', (e) => { if (emitter.dragging) moveEmitter(e); });
+    window.addEventListener('pointerup', () => emitter.dragging = false);
+    function moveEmitter(e) { const r = canvas.getBoundingClientRect(); emitter.x = e.clientX - r.left; emitter.y = e.clientY - r.top; }
+
+    function createLayer(overrides = {}) {
+      return {
+        id: nextLayerId++, name: `Camada_${nextLayerId - 1}`, visible: true,
+        rate: 35, burst: 25, speed: 240, spread: 35, drag: 2.0, accelY: 120,
+        lifetime: 0.9, squash: 1.0, colorStart: '#38bdf8', colorEnd: '#a855f7',
+        sizeStart: 0.6, sizeMid: 1.4, sizeEnd: 0.0, additive: true, locked: false,
+        emitAccumulator: 0, particles: [], ...overrides
+      };
+    }
+    function getActiveLayer() { return layers.find((l) => l.id === activeLayerId) || layers[0]; }
+
+    function renderLayersList() {
+      const container = document.getElementById('layersList');
+      container.innerHTML = '';
+      layers.forEach((layer) => {
+        const item = document.createElement('div');
+        item.className = `layer-item ${layer.id === activeLayerId ? 'active' : ''} ${!layer.visible ? 'muted' : ''}`;
+        item.onclick = () => selectLayer(layer.id);
+        const swatch = document.createElement('div');
+        swatch.className = 'layer-swatch';
+        swatch.style.background = `linear-gradient(135deg, ${layer.colorStart}, ${layer.colorEnd})`;
+        const name = document.createElement('div');
+        name.className = 'layer-name'; name.textContent = layer.name;
+        const actions = document.createElement('div'); actions.className = 'layer-actions';
+        const visBtn = document.createElement('button'); visBtn.className = 'btn-sm'; visBtn.textContent = layer.visible ? 'ON' : 'OFF';
+        visBtn.onclick = (e) => { e.stopPropagation(); layer.visible = !layer.visible; if (!layer.visible) layer.particles = []; renderLayersList(); };
+        const dupBtn = document.createElement('button'); dupBtn.className = 'btn-sm'; dupBtn.textContent = 'Dup';
+        dupBtn.onclick = (e) => { e.stopPropagation(); duplicateLayer(layer.id); };
+        const delBtn = document.createElement('button'); delBtn.className = 'btn-sm btn-danger'; delBtn.textContent = 'X'; delBtn.disabled = layers.length <= 1;
+        delBtn.onclick = (e) => { e.stopPropagation(); deleteLayer(layer.id); };
+        actions.append(visBtn, dupBtn, delBtn); item.append(swatch, name, actions); container.appendChild(item);
+      });
+      document.getElementById('hud-layers').textContent = layers.filter((l) => l.visible).length;
+    }
+
+    function selectLayer(id) { activeLayerId = id; renderLayersList(); syncInspector(); }
+    function addLayer() { const l = createLayer({ name: `Emissor_${layers.length + 1}` }); layers.push(l); selectLayer(l.id); }
+    function duplicateLayer(id) {
+      const src = layers.find((l) => l.id === id); if (!src) return;
+      const copy = createLayer({ ...src, id: nextLayerId++, name: `${src.name}_Copia`, emitAccumulator: 0, particles: [] });
+      layers.push(copy); selectLayer(copy.id);
+    }
+    function deleteLayer(id) {
+      if (layers.length <= 1) return;
+      layers = layers.filter((l) => l.id !== id);
+      if (activeLayerId === id) activeLayerId = layers[0].id;
+      renderLayersList(); syncInspector();
+    }
+
+    const numericFields = ['rate', 'burst', 'speed', 'spread', 'drag', 'accelY', 'lifetime', 'squash', 'sizeStart', 'sizeMid', 'sizeEnd'];
+    function syncInspector() {
+      const layer = getActiveLayer(); if (!layer) return;
+      document.getElementById('inp-name').value = layer.name;
+      numericFields.forEach((f) => { document.getElementById(`inp-${f}`).value = layer[f]; document.getElementById(`val-${f}`).textContent = layer[f]; });
+      document.getElementById('inp-colorStart').value = layer.colorStart;
+      document.getElementById('inp-colorEnd').value = layer.colorEnd;
+      document.getElementById('inp-additive').checked = layer.additive;
+      document.getElementById('inp-locked').checked = layer.locked;
+      updateVisualPreviews(layer);
+    }
+    function updateVisualPreviews(layer) {
+      document.getElementById('colorPreview').style.background = `linear-gradient(90deg, ${layer.colorStart}, ${layer.colorEnd})`;
+      const toY = (val) => 43 - (val / 5) * 36;
+      const y0 = toY(layer.sizeStart), y1 = toY(layer.sizeMid), y2 = toY(layer.sizeEnd);
+      document.getElementById('curveLine').setAttribute('points', `5,${y0} 100,${y1} 195,${y2}`);
+      document.getElementById('curveFill').setAttribute('points', `5,45 5,${y0} 100,${y1} 195,${y2} 195,45`);
+      document.getElementById('ptStart').setAttribute('cx', 5); document.getElementById('ptStart').setAttribute('cy', y0);
+      document.getElementById('ptMid').setAttribute('cx', 100); document.getElementById('ptMid').setAttribute('cy', y1);
+      document.getElementById('ptEnd').setAttribute('cx', 195); document.getElementById('ptEnd').setAttribute('cy', y2);
+    }
+
+    document.getElementById('inp-name').addEventListener('input', (e) => { getActiveLayer().name = e.target.value || 'Emissor'; renderLayersList(); });
+    numericFields.forEach((f) => {
+      document.getElementById(`inp-${f}`).addEventListener('input', (e) => {
+        const layer = getActiveLayer(); layer[f] = parseFloat(e.target.value);
+        document.getElementById(`val-${f}`).textContent = layer[f];
+        if (f.startsWith('size')) updateVisualPreviews(layer);
+      });
+    });
+    ['colorStart', 'colorEnd'].forEach((f) => {
+      document.getElementById(`inp-${f}`).addEventListener('input', (e) => {
+        const layer = getActiveLayer(); layer[f] = e.target.value; updateVisualPreviews(layer); renderLayersList();
+      });
+    });
+    document.getElementById('inp-additive').addEventListener('change', (e) => getActiveLayer().additive = e.target.checked);
+    document.getElementById('inp-locked').addEventListener('change', (e) => getActiveLayer().locked = e.target.checked);
+
+    function spawnParticle(layer) {
+      const baseAngle = -Math.PI / 2, spreadRad = (layer.spread * Math.PI) / 180;
+      const angle = baseAngle + (Math.random() * 2 - 1) * spreadRad;
+      const speedVar = layer.speed * (0.8 + Math.random() * 0.4);
+      layer.particles.push({ x: emitter.x, y: emitter.y, vx: Math.cos(angle) * speedVar, vy: Math.sin(angle) * speedVar, age: 0, lifetime: layer.lifetime * (0.85 + Math.random() * 0.3) });
+    }
+    function emitLayer(layer) { if (!layer || !layer.visible) return; for (let i = 0; i < layer.burst; i++) spawnParticle(layer); }
+    function emitActive() { emitLayer(getActiveLayer()); }
+    function emitAll() { layers.forEach(emitLayer); }
+
+    function loadPreset(name) {
+      if (name === 'speedster') {
+        layers = [
+          createLayer({ name: 'NucleoEnergia', rate: 28, burst: 15, speed: 60, spread: 180, drag: 3.0, accelY: -40, lifetime: 0.9, squash: 0.0, colorStart: '#e0f2fe', colorEnd: '#0284c7', sizeStart: 0.5, sizeMid: 2.2, sizeEnd: 0.0, additive: true, locked: true }),
+          createLayer({ name: 'RaiosVelocidade', rate: 55, burst: 30, speed: 290, spread: 28, drag: 1.4, accelY: -220, lifetime: 0.8, squash: 1.8, colorStart: '#38bdf8', colorEnd: '#a855f7', sizeStart: 0.8, sizeMid: 0.6, sizeEnd: 0.0, additive: true, locked: false }),
+          createLayer({ name: 'BrilhoResidual', rate: 18, burst: 12, speed: 120, spread: 75, drag: 2.2, accelY: -120, lifetime: 1.3, squash: 0.4, colorStart: '#c084fc', colorEnd: '#3b0764', sizeStart: 0.3, sizeMid: 1.1, sizeEnd: 0.0, additive: true, locked: false })
+        ];
+      } else if (name === 'explosion') {
+        layers = [
+          createLayer({ name: 'FlashImpacto', rate: 0, burst: 6, speed: 40, spread: 180, drag: 6.0, accelY: 0, lifetime: 0.35, squash: 0.0, colorStart: '#ffffff', colorEnd: '#f59e0b', sizeStart: 1.5, sizeMid: 4.5, sizeEnd: 0.0, additive: true, locked: false }),
+          createLayer({ name: 'FaiscasDrag', rate: 0, burst: 55, speed: 520, spread: 180, drag: 5.5, accelY: 160, lifetime: 0.85, squash: 1.7, colorStart: '#fef08a', colorEnd: '#ef4444', sizeStart: 1.0, sizeMid: 0.7, sizeEnd: 0.0, additive: true, locked: false }),
+          createLayer({ name: 'FumacaDensa', rate: 0, burst: 22, speed: 190, spread: 180, drag: 3.2, accelY: -70, lifetime: 1.5, squash: 0.0, colorStart: '#475569', colorEnd: '#0f172a', sizeStart: 1.0, sizeMid: 2.8, sizeEnd: 3.4, additive: false, locked: false })
+        ];
+        selectLayer(layers[0].id); emitAll(); return;
+      } else if (name === 'treadmill') {
+        layers = [
+          createLayer({ name: 'FaiscasAtrito', rate: 65, burst: 35, speed: 340, spread: 32, drag: 1.8, accelY: 260, lifetime: 0.7, squash: 1.6, colorStart: '#ffffff', colorEnd: '#06b6d4', sizeStart: 0.7, sizeMid: 0.5, sizeEnd: 0.0, additive: true, locked: false }),
+          createLayer({ name: 'LinhasVento', rate: 30, burst: 15, speed: 410, spread: 14, drag: 0.5, accelY: 0, lifetime: 0.5, squash: 2.3, colorStart: '#38bdf8', colorEnd: '#ec4899', sizeStart: 0.4, sizeMid: 1.1, sizeEnd: 0.0, additive: true, locked: false })
+        ];
+      }
+      selectLayer(layers[0].id);
+    }
+
+    function hexToRgbObj(hex) { const n = parseInt(hex.slice(1), 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function sampleColor(c1, c2, t) { return `rgb(${Math.round(lerp(c1.r, c2.r, t))}, ${Math.round(lerp(c1.g, c2.g, t))}, ${Math.round(lerp(c1.b, c2.b, t))})`; }
+    function sampleSize(layer, t) { return t <= 0.5 ? lerp(layer.sizeStart, layer.sizeMid, t * 2) : lerp(layer.sizeMid, layer.sizeEnd, (t - 0.5) * 2); }
+
+    function buildLuauScript() {
+      const activeLayers = layers.filter((l) => l.visible);
+      const blocks = activeLayers.map((layer, idx) => {
+        const safeName = layer.name.replace(/["\\]/g, '');
+        const cStart = hexToRgbObj(layer.colorStart), cEnd = hexToRgbObj(layer.colorEnd);
+        const speedStuds = (layer.speed / 10).toFixed(1), accelStuds = (-layer.accelY / 10).toFixed(1);
+        const varName = `emitter_${idx + 1}`;
+        return `local ${varName} = Instance.new("ParticleEmitter")
+${varName}.Name = "${safeName}"
+${varName}.Rate = ${layer.rate}
+${varName}.Speed = NumberRange.new(${speedStuds})
+${varName}.SpreadAngle = Vector2.new(${layer.spread}, ${layer.spread})
+${varName}.Drag = ${layer.drag}
+${varName}.Acceleration = Vector3.new(0, ${accelStuds}, 0)
+${varName}.Lifetime = NumberRange.new(${layer.lifetime})
+${varName}.Squash = NumberSequence.new(${layer.squash})
+${varName}.Color = ColorSequence.new({
+\tColorSequenceKeypoint.new(0, Color3.fromRGB(${cStart.r}, ${cStart.g}, ${cStart.b})),
+\tColorSequenceKeypoint.new(1, Color3.fromRGB(${cEnd.r}, ${cEnd.g}, ${cEnd.b})),
+})
+${varName}.Size = NumberSequence.new({
+\tNumberSequenceKeypoint.new(0, ${layer.sizeStart}),
+\tNumberSequenceKeypoint.new(0.5, ${layer.sizeMid}),
+\tNumberSequenceKeypoint.new(1, ${layer.sizeEnd}),
+})
+${varName}.LightEmission = ${layer.additive ? 1 : 0}
+${varName}.LightInfluence = 0
+${varName}.LockedToPart = ${layer.locked}
+${varName}.Orientation = Enum.ParticleOrientation.VelocityParallel
+${varName}:SetAttribute("EmitCount", ${layer.burst})
+${varName}.Parent = vfxAttachment`;
+      });
+      return `local vfxPart = Instance.new("Part")
+vfxPart.Name = "VFX_Container"
+vfxPart.Anchored = true; vfxPart.CanCollide = false; vfxPart.CanTouch = false; vfxPart.CanQuery = false; vfxPart.Transparency = 1
+vfxPart.Position = Vector3.new(0, 5, 0); vfxPart.Parent = workspace
+local vfxAttachment = Instance.new("Attachment"); vfxAttachment.Name = "VFX_Root"; vfxAttachment.Parent = vfxPart\n\n${blocks.join('\n\n')}`;
+    }
+
+    function openExportModal() { document.getElementById('luauCodeOutput').textContent = buildLuauScript(); document.getElementById('exportModal').classList.add('open'); }
+    function closeExportModal() { document.getElementById('exportModal').classList.remove('open'); }
+    function copyText(text, btnId, defaultLabel) { navigator.clipboard.writeText(text); const b = document.getElementById(btnId); b.textContent = 'Copiado!'; setTimeout(() => b.textContent = defaultLabel, 1500); }
+    function quickCopyLuau() { copyText(buildLuauScript(), 'quickCopyBtn', 'Copiar Luau'); }
+    function copyFromModal() { copyText(document.getElementById('luauCodeOutput').textContent, 'modalCopyBtn', 'Copiar Script'); }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
+      const dx = emitter.x - emitter.prevX, dy = emitter.y - emitter.prevY;
+      emitter.prevX = emitter.x; emitter.prevY = emitter.y;
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(9, 12, 18, 0.35)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      let totalParticles = 0;
+      layers.forEach((layer) => {
+        if (!layer.visible) return;
+        layer.emitAccumulator += layer.rate * dt;
+        while (layer.emitAccumulator >= 1) { spawnParticle(layer); layer.emitAccumulator -= 1; }
+        const cStart = hexToRgbObj(layer.colorStart), cEnd = hexToRgbObj(layer.colorEnd);
+        const dragFactor = Math.pow(0.5, layer.drag * dt), stretch = Math.pow(1.6, layer.squash);
+        ctx.globalCompositeOperation = layer.additive ? 'lighter' : 'source-over';
+        for (let i = layer.particles.length - 1; i >= 0; i--) {
+          const p = layer.particles[i]; p.age += dt;
+          if (p.age >= p.lifetime) { layer.particles.splice(i, 1); continue; }
+          if (layer.locked) { p.x += dx; p.y += dy; }
+          p.vx *= dragFactor; p.vy *= dragFactor; p.vy += layer.accelY * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          const t = p.age / p.lifetime, sizeStuds = sampleSize(layer, t);
+          if (sizeStuds <= 0.02) continue;
+          const baseRadius = sizeStuds * 7.5;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+          ctx.globalAlpha = Math.max(0, Math.min(1, t < 0.8 ? 1 - t * 0.3 : (1 - t) / 0.2 * 0.76));
+          ctx.fillStyle = sampleColor(cStart, cEnd, t);
+          ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.5, baseRadius * stretch), Math.max(0.5, baseRadius / stretch), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        totalParticles += layer.particles.length;
+      });
+      document.getElementById('hud-particles').textContent = totalParticles;
+      requestAnimationFrame(loop);
+    }
+    loadPreset('speedster'); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
+
+================================================================================
+6. ARQUITETURA ANGULAR + TYPESCRIPT + THREE.JS (3D OTIMIZADO)
+================================================================================
+
+--- emitter-layer.model.ts ---
+export interface SizeCurve {
+  start: number;
+  mid: number;
+  end: number;
+}
+
+export interface ColorSequenceConfig {
+  start: string;
+  end: string;
+}
+
+export interface EmitterLayer3D {
+  id: string;
+  name: string;
+  visible: boolean;
+  rate: number;
+  burst: number;
+  speed: number;
+  spreadAngle: number;
+  drag: number;
+  accelY: number;
+  lifetime: number;
+  squash: number;
+  color: ColorSequenceConfig;
+  size: SizeCurve;
+  additive: boolean;
+  lockedToPart: boolean;
+}
+
+export interface Particle3D {
+  x: number; y: number; z: number;
+  vx: number; vy: number; vz: number;
+  age: number; lifetime: number;
+}
+
+--- three-instanced-renderer.ts (com InstancedMesh, setCameraAngle e capturePreviewBase64) ---
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EmitterLayer3D, Particle3D } from '../models/emitter-layer.model';
+
+const MAX_PARTICLES_PER_LAYER = 1000;
+export type CameraPreset = 'front' | 'top' | 'isometric' | 'side' | 'low';
+
+interface LayerMeshBundle {
+  mesh: THREE.InstancedMesh;
+  material: THREE.MeshBasicMaterial;
+  additive: boolean;
+}
+
+export class ThreeInstancedRenderer {
+  private scene = new THREE.Scene();
+  private camera: THREE.PerspectiveCamera;
+  private renderer: THREE.WebGLRenderer;
+  private controls: OrbitControls;
+
+  private sharedGeometry = new THREE.PlaneGeometry(1, 1);
+  private sharedTexture: THREE.CanvasTexture;
+  private layerBundles = new Map<string, LayerMeshBundle>();
+
+  private captureCanvas = document.createElement('canvas');
+  private captureCtx = this.captureCanvas.getContext('2d')!;
+
+  private readonly tmpMatrix = new THREE.Matrix4();
+  private readonly tmpPos = new THREE.Vector3();
+  private readonly tmpScale = new THREE.Vector3();
+  private readonly tmpQuat = new THREE.Quaternion();
+  private readonly tmpColorStart = new THREE.Color();
+  private readonly tmpColorEnd = new THREE.Color();
+  private readonly tmpColorOut = new THREE.Color();
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.scene.background = new THREE.Color(0x090c12);
+    this.camera = new THREE.PerspectiveCamera(55, canvas.clientWidth / canvas.clientHeight, 0.1, 200);
+    this.camera.position.set(0, 6, 16);
+
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.target.set(0, 2, 0);
+
+    const grid = new THREE.GridHelper(30, 30, 0x1e293b, 0x0f172a);
+    this.scene.add(grid);
+    this.sharedTexture = this.createSoftGlowTexture();
+  }
+
+  private createSoftGlowTexture(): THREE.CanvasTexture {
+    const size = 64;
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const ctx = c.getContext('2d')!;
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.4, 'rgba(255,255,255,0.65)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(c);
+  }
+
+  private getOrCreateBundle(layer: EmitterLayer3D): LayerMeshBundle {
+    let bundle = this.layerBundles.get(layer.id);
+    if (!bundle) {
+      const material = new THREE.MeshBasicMaterial({
+        map: this.sharedTexture, transparent: true, depthWrite: false,
+        blending: layer.additive ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.InstancedMesh(this.sharedGeometry, material, MAX_PARTICLES_PER_LAYER);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false; mesh.count = 0;
+      for (let i = 0; i < MAX_PARTICLES_PER_LAYER; i++) mesh.setColorAt(i, this.tmpColorOut.set(0xffffff));
+      this.scene.add(mesh);
+      bundle = { mesh, material, additive: layer.additive };
+      this.layerBundles.set(layer.id, bundle);
+    }
+    if (bundle.additive !== layer.additive) {
+      bundle.additive = layer.additive;
+      bundle.material.blending = layer.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
+      bundle.material.needsUpdate = true;
+    }
+    return bundle;
+  }
+
+  syncRemovedLayers(activeIds: Set<string>): void {
+    for (const [id, bundle] of this.layerBundles.entries()) {
+      if (!activeIds.has(id)) {
+        this.scene.remove(bundle.mesh); bundle.material.dispose(); bundle.mesh.dispose();
+        this.layerBundles.delete(id);
+      }
+    }
+  }
+
+  updateLayerInstances(layer: EmitterLayer3D, particles: Particle3D[], activeCount: number): void {
+    const bundle = this.getOrCreateBundle(layer);
+    const { mesh } = bundle;
+    if (!layer.visible || activeCount === 0) { mesh.count = 0; return; }
+    const count = Math.min(activeCount, MAX_PARTICLES_PER_LAYER);
+    mesh.count = count;
+    this.tmpColorStart.set(layer.color.start); this.tmpColorEnd.set(layer.color.end);
+    const stretch = Math.pow(1.6, layer.squash);
+    for (let i = 0; i < count; i++) {
+      const p = particles[i]; const t = p.age / p.lifetime;
+      const size = t <= 0.5
+        ? layer.size.start + (layer.size.mid - layer.size.start) * (t * 2)
+        : layer.size.mid + (layer.size.end - layer.size.mid) * ((t - 0.5) * 2);
+      this.tmpQuat.copy(this.camera.quaternion);
+      this.tmpPos.set(p.x, p.y, p.z);
+      this.tmpScale.set(Math.max(0.01, size * stretch), Math.max(0.01, size / stretch), 1);
+      this.tmpMatrix.compose(this.tmpPos, this.tmpQuat, this.tmpScale);
+      mesh.setMatrixAt(i, this.tmpMatrix);
+      const alpha = t < 0.8 ? 1 - t * 0.25 : ((1 - t) / 0.2) * 0.8;
+      this.tmpColorOut.lerpColors(this.tmpColorStart, this.tmpColorEnd, t);
+      if (layer.additive) this.tmpColorOut.multiplyScalar(alpha);
+      mesh.setColorAt(i, this.tmpColorOut);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+
+  setCameraAngle(preset: CameraPreset, distance = 16, targetY = 2): void {
+    const directions: Record<CameraPreset, [number, number, number]> = {
+      front: [0, 0.15, 1], side: [1, 0.15, 0], top: [0, 1, 0.001], isometric: [0.7, 0.55, 0.7], low: [0.35, -0.2, 0.95],
+    };
+    const [dx, dy, dz] = directions[preset] ?? directions.isometric;
+    const dir = this.tmpPos.set(dx, dy, dz).normalize().multiplyScalar(distance);
+    this.controls.target.set(0, targetY, 0);
+    this.camera.position.set(dir.x, targetY + dir.y, dir.z);
+    const prevDamping = this.controls.enableDamping;
+    this.controls.enableDamping = false; this.controls.update(); this.controls.enableDamping = prevDamping;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  capturePreviewBase64(maxWidth = 768): string {
+    this.render();
+    const src = this.renderer.domElement;
+    const scale = Math.min(1, maxWidth / src.width);
+    const w = Math.round(src.width * scale), h = Math.round(src.height * scale);
+    if (this.captureCanvas.width !== w || this.captureCanvas.height !== h) {
+      this.captureCanvas.width = w; this.captureCanvas.height = h;
+    }
+    this.captureCtx.drawImage(src, 0, 0, w, h);
+    return this.captureCanvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+  }
+
+  render(): void { this.controls.update(); this.renderer.render(this.scene, this.camera); }
+  resize(w: number, h: number): void { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setSize(w, h, false); }
+  dispose(): void { this.syncRemovedLayers(new Set()); this.sharedGeometry.dispose(); this.sharedTexture.dispose(); this.controls.dispose(); this.renderer.dispose(); }
+}
+
+--- particle-engine-3d.ts (Object Pooling + Swap-and-Pop + SpreadAngle 3D Esférico) ---
+import { EmitterLayer3D, Particle3D } from '../models/emitter-layer.model';
+import { ThreeInstancedRenderer } from './three-instanced-renderer';
+
+export const MAX_PARTICLES_PER_LAYER = 1000;
+interface LayerPool { particles: Particle3D[]; activeCount: number; accumulator: number; }
+export interface EngineStats { totalParticles: number; fps: number; }
+
+export class ParticleEngine3D {
+  private readonly pools = new Map<string, LayerPool>();
+  private readonly activeIdsBuffer = new Set<string>();
+  private layers: EmitterLayer3D[] = [];
+  private origin = { x: 0, y: 1, z: 0 };
+  private prevOrigin = { x: 0, y: 1, z: 0 };
+  private rafId: number | null = null;
+  private lastTime = 0;
+  private statsTimer = 0;
+  private frameCounter = 0;
+
+  constructor(private readonly renderer: ThreeInstancedRenderer, private readonly onStats?: (stats: EngineStats) => void) {}
+
+  syncLayers(layers: EmitterLayer3D[]): void {
+    this.layers = layers;
+    this.activeIdsBuffer.clear();
+    for (let i = 0; i < layers.length; i++) {
+      const layer = layers[i]; this.activeIdsBuffer.add(layer.id);
+      let pool = this.pools.get(layer.id);
+      if (!pool) { pool = this.createPreallocatedPool(); this.pools.set(layer.id, pool); }
+      if (!layer.visible) { pool.activeCount = 0; pool.accumulator = 0; }
+    }
+    for (const id of this.pools.keys()) { if (!this.activeIdsBuffer.has(id)) this.pools.delete(id); }
+    this.renderer.syncRemovedLayers(this.activeIdsBuffer);
+  }
+
+  emitAll(): void {
+    for (let i = 0; i < this.layers.length; i++) {
+      const layer = this.layers[i]; if (!layer.visible) continue;
+      const pool = this.pools.get(layer.id); if (!pool) continue;
+      for (let b = 0; b < layer.burst; b++) this.spawn(layer, pool);
+    }
+  }
+
+  start(): void {
+    if (this.rafId !== null) return;
+    this.lastTime = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+      this.lastTime = now; this.update(dt);
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  stop(): void { if (this.rafId !== null) { cancelAnimationFrame(this.rafId); this.rafId = null; } }
+  dispose(): void { this.stop(); this.pools.clear(); this.renderer.dispose(); }
+
+  private createPreallocatedPool(): LayerPool {
+    const particles: Particle3D[] = new Array(MAX_PARTICLES_PER_LAYER);
+    for (let i = 0; i < MAX_PARTICLES_PER_LAYER; i++) {
+      particles[i] = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 0, lifetime: 1 };
+    }
+    return { particles, activeCount: 0, accumulator: 0 };
+  }
+
+  private spawn(layer: EmitterLayer3D, pool: LayerPool): void {
+    if (pool.activeCount >= MAX_PARTICLES_PER_LAYER) return;
+    const p = pool.particles[pool.activeCount++];
+    const spreadRad = (layer.spreadAngle * Math.PI) / 180;
+    const cosTheta = 1 - Math.random() * (1 - Math.cos(spreadRad));
+    const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+    const phi = Math.random() * Math.PI * 2;
+    const speed = layer.speed * (0.8 + Math.random() * 0.4);
+    p.x = this.origin.x; p.y = this.origin.y; p.z = this.origin.z;
+    p.vx = sinTheta * Math.cos(phi) * speed; p.vy = cosTheta * speed; p.vz = sinTheta * Math.sin(phi) * speed;
+    p.age = 0; p.lifetime = layer.lifetime * (0.85 + Math.random() * 0.3);
+  }
+
+  private update(dt: number): void {
+    const dx = this.origin.x - this.prevOrigin.x, dy = this.origin.y - this.prevOrigin.y, dz = this.origin.z - this.prevOrigin.z;
+    this.prevOrigin.x = this.origin.x; this.prevOrigin.y = this.origin.y; this.prevOrigin.z = this.origin.z;
+    let totalParticles = 0;
+    for (let l = 0; l < this.layers.length; l++) {
+      const layer = this.layers[l]; const pool = this.pools.get(layer.id); if (!pool) continue;
+      if (!layer.visible) { this.renderer.updateLayerInstances(layer, pool.particles, 0); continue; }
+      if (layer.rate > 0) {
+        pool.accumulator += layer.rate * dt;
+        const toSpawn = Math.floor(pool.accumulator);
+        if (toSpawn > 0) {
+          pool.accumulator -= toSpawn;
+          const limit = Math.min(toSpawn, MAX_PARTICLES_PER_LAYER - pool.activeCount);
+          for (let s = 0; s < limit; s++) this.spawn(layer, pool);
+        }
+      }
+      const dragFactor = Math.pow(0.5, layer.drag * dt), list = pool.particles, accelDelta = layer.accelY * dt, locked = layer.lockedToPart;
+      let i = 0;
+      while (i < pool.activeCount) {
+        const p = list[i]; p.age += dt;
+        if (p.age >= p.lifetime) {
+          pool.activeCount--;
+          if (i < pool.activeCount) { const last = list[pool.activeCount]; list[pool.activeCount] = p; list[i] = last; }
+          continue;
+        }
+        if (locked) { p.x += dx; p.y += dy; p.z += dz; }
+        p.vx *= dragFactor; p.vy *= dragFactor; p.vz *= dragFactor; p.vy += accelDelta;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        i++;
+      }
+      this.renderer.updateLayerInstances(layer, list, pool.activeCount);
+      totalParticles += pool.activeCount;
+    }
+    this.renderer.render();
+    if (this.onStats) {
+      this.frameCounter++; this.statsTimer += dt;
+      if (this.statsTimer >= 0.25) {
+        this.onStats({ totalParticles, fps: Math.round(this.frameCounter / this.statsTimer) });
+        this.frameCounter = 0; this.statsTimer = 0;
+      }
+    }
+  }
+}
+
+================================================================================
+7. EXPORTADOR NATIVO .RBXMX (rbxmx-exporter.ts)
+================================================================================
+export interface ExportableLayer {
+  name: string; visible?: boolean; rate: number; burst: number; speed: number;
+  spreadAngle: number; drag: number; accelY: number; lifetime: number; squash: number;
+  color: { start: string; end: string }; size: { start: number; mid: number; end: number };
+  additive?: boolean; lockedToPart?: boolean;
+}
+
+function escapeXml(str: string): string {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+function hexToFloatRgb(hex: string): [string, string, string] {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(((n >> 16) & 255) / 255).toFixed(4), (((n >> 8) & 255) / 255).toFixed(4), ((n & 255) / 255).toFixed(4)];
+}
+
+export function generateRbxmxXml(effectName: string, layers: ExportableLayer[]): string {
+  const visibleLayers = layers.filter((l) => l.visible !== false);
+  const emittersXml = visibleLayers.map((layer, i) => {
+    const [r1, g1, b1] = hexToFloatRgb(layer.color.start);
+    const [r2, g2, b2] = hexToFloatRgb(layer.color.end);
+    const orientationToken = Math.abs(layer.squash) > 0.05 ? 2 : 0;
+    return `      <Item class="ParticleEmitter" referent="RBX_EMITTER_${i + 1}">
+        <Properties>
+          <string name="Name">${escapeXml(layer.name)}</string>
+          <Vector3 name="Acceleration"><X>0</X><Y>${layer.accelY}</Y><Z>0</Z></Vector3>
+          <ColorSequence name="Color">0 ${r1} ${g1} ${b1} 0 1 ${r2} ${g2} ${b2} 0 </ColorSequence>
+          <float name="Drag">${layer.drag}</float>
+          <bool name="Enabled">true</bool>
+          <NumberRange name="Lifetime">${layer.lifetime} ${layer.lifetime} </NumberRange>
+          <float name="LightEmission">${layer.additive !== false ? 1 : 0}</float>
+          <float name="LightInfluence">0</float>
+          <bool name="LockedToPart">${Boolean(layer.lockedToPart)}</bool>
+          <token name="Orientation">${orientationToken}</token>
+          <float name="Rate">${layer.rate}</float>
+          <NumberSequence name="Size">0 ${layer.size.start} 0 0.5 ${layer.size.mid} 0 1 ${layer.size.end} 0 </NumberSequence>
+          <NumberRange name="Speed">${layer.speed} ${layer.speed} </NumberRange>
+          <Vector2 name="SpreadAngle"><X>${layer.spreadAngle}</X><Y>${layer.spreadAngle}</Y></Vector2>
+          <NumberSequence name="Squash">0 ${layer.squash} 0 1 ${layer.squash} 0 </NumberSequence>
+          <Content name="Texture"><url>rbxasset://textures/particles/sparkles_main.dds</url></Content>
+          <NumberSequence name="Transparency">0 0 0 0.8 0.25 0 1 1 0 </NumberSequence>
+        </Properties>
+        <Item class="IntValue" referent="RBX_BURST_${i + 1}">
+          <Properties><string name="Name">EmitCount</string><int64 name="Value">${Math.round(layer.burst)}</int64></Properties>
+        </Item>
+      </Item>`;
+  }).join('\n');
+
+  return `<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External><External>nil</External>
+  <Item class="Part" referent="RBX_ROOT_PART">
+    <Properties>
+      <string name="Name">${escapeXml(effectName)}</string>
+      <bool name="Anchored">true</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool>
+      <float name="Transparency">1</float>
+      <Vector3 name="size"><X>1</X><Y>1</Y><Z>1</Z></Vector3>
+      <CoordinateFrame name="CFrame"><X>0</X><Y>5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+    </Properties>
+    <Item class="Attachment" referent="RBX_ROOT_ATT">
+      <Properties><string name="Name">VFX_Root</string></Properties>
+${emittersXml}
+    </Item>
+  </Item>
+</roblox>`;
+}
+
+================================================================================
+8. SERVIDOR MCP COMPLETO (vfx-mcp-server.ts) E CONFIGURAÇÃO JSON
+================================================================================
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { WebSocketServer, WebSocket } from 'ws';
+import { z } from 'zod';
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { generateRbxmxXml, ExportableLayer } from './rbxmx-exporter.js';
+
+const DEFAULT_EXPORT_DIR = process.env.VFX_EXPORT_DIR || path.resolve(process.cwd(), 'exports');
+const wss = new WebSocketServer({ port: 8765 });
+let browserClient: WebSocket | null = null;
+let lastKnownState: ExportableLayer[] = [];
+
+interface PendingRequest { resolve: (data: string) => void; reject: (err: Error) => void; timer: NodeJS.Timeout; }
+const pendingScreenshots = new Map<string, PendingRequest>();
+
+wss.on('connection', (ws) => {
+  browserClient = ws;
+  ws.on('message', (raw) => {
+    const msg = JSON.parse(raw.toString());
+    if (msg.type === 'STATE_SYNC') lastKnownState = msg.layers;
+    else if (msg.type === 'PREVIEW_RESULT' && msg.requestId) {
+      const pending = pendingScreenshots.get(msg.requestId);
+      if (pending) { clearTimeout(pending.timer); pendingScreenshots.delete(msg.requestId); pending.resolve(msg.base64); }
+    }
+  });
+  ws.on('close', () => { if (browserClient === ws) browserClient = null; });
+});
+
+function sendToSimulator(payload: Record<string, unknown>): boolean {
+  if (!browserClient || browserClient.readyState !== WebSocket.OPEN) return false;
+  browserClient.send(JSON.stringify(payload));
+  return true;
+}
+
+const LayerSchema = z.object({
+  id: z.string().optional(), name: z.string().min(1), visible: z.boolean().default(true),
+  rate: z.number().min(0).max(200), burst: z.number().min(1).max(120), speed: z.number().min(0).max(80),
+  spreadAngle: z.number().min(0).max(180), drag: z.number().min(0).max(12), accelY: z.number().min(-50).max(50),
+  lifetime: z.number().min(0.15).max(5), squash: z.number().min(-1.5).max(2.5),
+  color: z.object({ start: z.string().regex(/^#[0-9a-fA-F]{6}$/), end: z.string().regex(/^#[0-9a-fA-F]{6}$/) }),
+  size: z.object({ start: z.number().min(0).max(8), mid: z.number().min(0).max(8), end: z.number().min(0).max(8) }),
+  additive: z.boolean().default(true), lockedToPart: z.boolean().default(false),
+});
+
+const server = new McpServer({ name: 'roblox-vfx-lab-mcp', version: '1.0.0' });
+
+server.tool('get_vfx_state', 'Retorna as camadas atuais do simulador.', {}, async () => ({
+  content: [{ type: 'text', text: JSON.stringify(lastKnownState, null, 2) }],
+}));
+
+server.tool('set_vfx_layers', 'Define as camadas no simulador 3D.', { layers: z.array(LayerSchema).min(1).max(8), triggerBurst: z.boolean().default(false) }, async ({ layers, triggerBurst }) => {
+  const sent = sendToSimulator({ type: 'SET_LAYERS', layers, triggerBurst });
+  return { isError: !sent, content: [{ type: 'text', text: sent ? `${layers.length} camadas aplicadas.` : 'Simulador desconectado.' }] };
+});
+
+server.tool('trigger_burst', 'Dispara burst em todas as camadas visíveis.', {}, async () => {
+  const sent = sendToSimulator({ type: 'TRIGGER_BURST' });
+  return { isError: !sent, content: [{ type: 'text', text: sent ? 'Burst disparado.' : 'Simulador desconectado.' }] };
+});
+
+server.tool('set_camera_angle', 'Posiciona a câmera 3D.', {
+  preset: z.enum(['front', 'top', 'isometric', 'side', 'low']),
+  distance: z.number().min(4).max(60).default(16),
+  targetY: z.number().min(-5).max(15).default(2),
+}, async ({ preset, distance, targetY }) => {
+  const sent = sendToSimulator({ type: 'SET_CAMERA', preset, distance, targetY });
+  return { isError: !sent, content: [{ type: 'text', text: sent ? `Câmera em ${preset}.` : 'Simulador desconectado.' }] };
+});
+
+server.tool('get_vfx_preview', 'Captura screenshot Base64 do canvas 3D.', { triggerBurst: z.boolean().default(false), delayMs: z.number().min(0).max(2000).default(200) }, async ({ triggerBurst, delayMs }) => {
+  try {
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const requestId = randomUUID();
+      if (!sendToSimulator({ type: 'CAPTURE_PREVIEW', requestId, triggerBurst, delayMs })) return reject(new Error('Simulador desconectado.'));
+      const timer = setTimeout(() => { pendingScreenshots.delete(requestId); reject(new Error('Timeout na captura.')); }, 5000);
+      pendingScreenshots.set(requestId, { resolve, reject, timer });
+    });
+    return { content: [{ type: 'image', data: base64, mimeType: 'image/jpeg' }, { type: 'text', text: 'Preview capturado.' }] };
+  } catch (err) {
+    return { isError: true, content: [{ type: 'text', text: (err as Error).message }] };
+  }
+});
+
+server.tool('export_rbxmx_file', 'Salva o arquivo .rbxmx nativo do Roblox no disco.', { effectName: z.string().min(1).max(60), outputDir: z.string().optional() }, async ({ effectName, outputDir }) => {
+  if (!lastKnownState.length) return { isError: true, content: [{ type: 'text', text: 'Nenhuma camada disponível.' }] };
+  const safeName = effectName.replace(/[^a-zA-Z0-9_-]/g, '_') || 'VFX_Export';
+  const targetDir = outputDir ? path.resolve(outputDir) : DEFAULT_EXPORT_DIR;
+  const filePath = path.join(targetDir, `${safeName}.rbxmx`);
+  await mkdir(targetDir, { recursive: true });
+  await writeFile(filePath, generateRbxmxXml(safeName, lastKnownState), 'utf-8');
+  return { content: [{ type: 'text', text: `Salvo em: ${filePath}` }] };
+});
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+main();
+
+--- Configuração JSON do Cliente MCP ---
+{
+  "mcpServers": {
+    "roblox-vfx-lab": {
+      "command": "node",
+      "args": [
+        "C:/projetos/roblox-vfx-lab-complete/roblox-vfx-mcp/dist/vfx-mcp-server.js"
+      ],
+      "env": {
+        "VFX_EXPORT_DIR": "C:/projetos/roblox-vfx-lab-complete/exports-vfx"
+      }
+    }
+  }
+}
+
+================================================================================
+FIM DO REGISTRO
+================================================================================

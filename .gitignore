@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.angular/
+out-tsc/
+exports-vfx/
+test-exports/
+mcp-config.local.json

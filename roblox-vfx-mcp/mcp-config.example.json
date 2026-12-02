@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "roblox-vfx-lab": {
+      "command": "node",
+      "args": [
+        "C:/projetos/roblox-vfx-lab-complete/roblox-vfx-mcp/dist/vfx-mcp-server.js"
+      ],
+      "env": {
+        "VFX_EXPORT_DIR": "C:/projetos/roblox-vfx-lab-complete/exports-vfx"
+      }
+    }
+  }
+}

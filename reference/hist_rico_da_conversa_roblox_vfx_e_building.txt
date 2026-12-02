@@ -1,0 +1,347 @@
+================================================================================
+HISTÓRICO COMPLETO DA CONVERSA: ROBLOX VFX, BUILDING, SIMULADOR 3D E MCP
+================================================================================
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Gemini eu gostaria de aprender mais as nomenclaturas das coisas na área de vfx e building do roblox para esclarecer melhor nos prompts o que eu desejo realmente fazer, me passe as palavras e significados de palavras técnicas dessas 2 áreas
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Dominar as nomenclaturas certas no Roblox Studio muda completamente o resultado dos seus prompts: em vez de pedir algo vago como "faz uma fumaça brilhante" ou "faz um prédio bonito", você especifica exatamente qual instância, técnica ou estrutura você quer.
+
+[GLOSSÁRIO DE VFX (VISUAL EFFECTS)]
+- ParticleEmitter: Instância que gera partículas 2D voltadas para a câmera (ou orientadas conforme configurado), como faíscas, fumaça, poeira e brilhos.
+- Beam: Efeito contínuo esticado entre dois Attachments (pontos de ancoragem), ideal para raios, lasers, correntes de energia ou arcos conectando partes.
+- Trail: Rastro que acompanha o movimento de uma peça ou attachment ao longo do tempo, muito usado em cortes de espada, projéteis e auras em movimento.
+- Flipbook (Sprite Sheet): Grade de quadros em uma única imagem usada para animar texturas dentro de partículas (como explosões, ondas de choque ou chamas animadas).
+- Billboard / Mesh Emitter: Emissão de partículas ou efeitos baseados em Meshes 3D (como anéis, cúpulas, estilhaços ou chamas volumétricas) em vez de apenas sprites planos.
+- Overdraw: Sobreposição de várias camadas transparentes no mesmo pixel da tela; excesso de overdraw derruba o FPS, especialmente em celulares.
+- Additive / Blend Mode: Modo de mistura da transparência; o modo aditivo soma cores e cria brilho intenso (ótimo para luz, energia e fogo), enquanto o normal funciona melhor para fumaça densa e sujeira.
+- LightInfluence: Propriedade da partícula que define o quanto a luz do ambiente afeta sua cor; 0 mantém a cor pura/brilhante do efeito, e 1 faz a partícula reagir mais à iluminação da cena.
+- ColorSequence / NumberSequence / SizeSequence: Curvas que definem como cor, transparência, velocidade ou tamanho mudam ao longo do tempo de vida da partícula.
+- Tweening (TweenService): Animação suave de propriedades (tamanho, transparência, posição, rotação, iluminação) de meshes, luzes ou partes para dar impacto a ataques, auras e explosões.
+- Hitbox / Telegraphing: A telegraphing é o aviso visual antes de um golpe ou evento acontecer (um brilho, círculo no chão ou carga de energia); já a hitbox é a área de colisão/dano associada ao efeito.
+- Aura: Conjunto coordenado de partículas, beams, luzes, meshes e animações ao redor de um personagem para representar raridade, poder ou estado.
+
+[GLOSSÁRIO DE BUILDING (ENVIRONMENT & LEVEL DESIGN)]
+- Part / MeshPart / Union: Part é a primitiva básica do Studio; MeshPart é um modelo 3D importado (de Blender, por exemplo) com malha customizada; Union é o resultado de operações booleanas (Union, Negate, Intersect) entre partes no Studio.
+- Anchored: Propriedade que trava a parte no espaço para que a gravidade e a física não a derrubem ou movam.
+- CanCollide: Define se personagens e objetos físicos colidem contra a parte; desativar (false) economiza física e evita travamentos em detalhes decorativos.
+- CollisionFidelity: Define a precisão da colisão de uma MeshPart ou Union (Default, Hull, Box, Precise). Quanto maior a precisão, maior o custo físico.
+- Modular Kit (Kit Modular): Conjunto de peças reutilizáveis (paredes, pilares, pisos, telhados, quinas) feitas sob medidas/grades consistentes para montar cenários grandes sem encaixes tortos ou frestas.
+- Trim Sheet: Textura única que reúne várias faixas, molduras, bordas ou detalhes repetitivos para mapear várias peças de um cenário usando o mesmo material.
+- Greeble / Detail Pass: Adição de microdetalhes (parafusos, cabos, canos, vigas, frestas, props) após a estrutura principal estar pronta para quebrar superfícies lisas e dar escala.
+- Blockout / Greybox: Primeira etapa do mapa usando blocos simples e sem textura final para testar proporções, rotas, altura de pulo, cobertura e fluxo do jogador.
+- LOD (Level of Detail): Técnica que reduz complexidade visual ou esconde detalhes distantes para manter boa performance em mapas grandes.
+- Z-Fighting: Cintilação ou sobreposição visual estranha que ocorre quando duas faces/partes ficam exatamente no mesmo plano e na mesma posição.
+- Lighting / Atmosphere / PostProcessing: Lighting controla luz global, sombras e ambiente; Atmosphere adiciona névoa, densidade do ar e espalhamento de luz; Bloom, ColorCorrection e DepthOfField refinam brilho, cores e foco.
+- Pivot / Attachment: O Pivot é o ponto de rotação e posicionamento de uma parte/modelo; Attachments são pontos locais úteis para alinhar props, luzes, efeitos ou encaixes.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Estou montando um jogo estilo anime, o gênero é simulator
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Em jogos Anime Simulator no Roblox, a estética mistura cores saturadas, formas limpas e leitura visual rápida para farm, roll/summon e progressão.
+
+[VOCABULÁRIO DE BUILDING PARA ANIME SIMULATOR]
+- Low-Poly Stylized / Cel-Shaded Look: Modelagem com poucos polígonos, formas geométricas marcantes, bordas chanfradas (Bevels) e cores vibrantes.
+- Studs / Stud-Aligned Grid: Alinhamento preciso baseado na grade do Roblox (ex.: incrementos de 1, 2 ou 4 studs).
+- Hub / Spawn Zone: Área central segura onde ficam os sistemas principais (Summon/Gacha, Upgrades, Rebirths, Treino, Portais de Mundos).
+- World / Zone Progression: Divisão do mapa em estágios visuais distintos conectados por pontes, portais ou teletransportes.
+- Landmark / Focal Point: Elemento gigante que identifica a área de longe e orienta o jogador (ex.: portão Torii monumental, estátua, pagoda flutuante).
+- Treadmill / Training Station: Estações de farm/treino repetitivo com feedback visual claro.
+- Summon / Gacha Pad (Altar de Invocação): Plataforma circular ou octogonal com runas, círculos mágicos no chão, pedestais e iluminação destacada.
+- Trim & Accent Neon: Uso controlado de partes com material Neon apenas nas bordas, runas, setas de direção e contornos.
+- Floating Island / Skybox Framing: Ilhas suspensas com camadas de rocha e grama estilizada na base, cercadas por nuvens volumétricas/low-poly.
+
+[VOCABULÁRIO DE VFX PARA ANIME SIMULATOR]
+- Impact Frame / Hit Flash: Clarão rápido e intenso no momento de um golpe, abertura de gacha ou evolução.
+- Shockwave Ring (Anel de Onda de Choque): MeshPart em formato de disco, anel ou cúpula que expande rapidamente via TweenService.
+- Anime Slash / Crescent Arc: Malha curva em meia-lua com textura de energia e Trail.
+- Speed Lines / Wind Streaks: Linhas finas e alongadas que passam ao redor do personagem para transmitir velocidade alta.
+- Rising Aura / Ground Rune: Círculo mágico no chão com colunas de energia (Beams) e partículas subindo.
+- Orbital Meshes / Floating Sigils: Peças ou runas que orbitam o personagem usando CFrame e funções trigonométricas.
+- Rarity Tier VFX: Hierarquia visual clara entre tiers (Common/Rare vs Mythic/Secret).
+- BillboardGui World Prompts: Indicadores flutuantes no mundo 3D (custos, requisitos, multiplicadores).
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+O nome é anime speedsters e é sobre treinar em uma esteira para ganhar velocidade e os personagens de anime ser seu "treinador", após treinar a velocidade eles vão para uma pista reta,nesta pista eles correm até um certo ponto para ganhar moedas
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Para o Anime Speedsters, o loop principal gira em torno de:
+Treino (Esteiras) -> Companheiros (Treinadores) -> Corrida em Linha Reta (Pista com Checkpoints de Moedas).
+
+[TERMOS DE BUILDING PARA ANIME SPEEDSTERS]
+- Treadmill Pad / Conveyor Deck: Base da esteira com setas direcionais animadas e bordas em Neon Trim.
+- Training Bay / Tiered Treadmills: Fileira de esteiras separadas por tiers de multiplicador (1x, 2x, 5x, 10x) com BillboardGui de requisitos.
+- Straightaway Runway / Linear Race Track: A pista reta principal onde o jogador corre para farmar moedas.
+- Color-Coded Distance Zones / Track Segments: Divisões ao longo da pista onde o chão muda de cor/tema conforme a distância.
+- Distance Gates / Milestone Checkpoints: Portais (Torii Gates, arcos futuristas) espalhados em intervalos fixos que marcam a distância e liberam moedas.
+- Finish Line / End-of-Track Portal: Ponto final da pista reta que teleporta o jogador de volta ao Hub após coletar o prêmio máximo.
+- Lane Dividers / Guardrails: Barreiras laterais baixas ou linhas luminosas na pista reta.
+- Trainer Pedestals / Summon Altar: Plataforma de invocação onde ficam expostos os modelos 3D dos Trainers.
+
+[TERMOS DE VFX PARA ANIME SPEEDSTERS]
+- Treadmill Friction / Footstep Sparks: Partículas de faíscas/poeira nos pés enquanto corre na esteira.
+- Speed Aura / Velocity Trail: Conjunto de Trails nos membros do personagem que ativam/crescem conforme o WalkSpeed sobe.
+- Mach Cone / Sonic Boom Ring: Anel ou cone de ar comprimido expandindo via TweenService ao romper barreiras de velocidade.
+- Camera FOV Surge / Speed Lines: Linhas de vento nas bordas da câmera e aumento suave do FieldOfView.
+- Trainer Link Beam / Buff Tether: Beam sutil conectando os Trainers equipados ao jogador durante o treino na esteira.
+- Coin Burst / Magnet Collect VFX: Partículas douradas e moedas 3D que voam dos Milestone Checkpoints até o personagem.
+- Gate Pass Flash: Clarão rápido no portal da pista no instante em que o jogador atravessa o checkpoint.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Quero estudar mais termos técnicos da área de vfx e building
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+[VFX AVANÇADO: PROPRIEDADES, RITMO E SHADERS]
+Propriedades-chave do ParticleEmitter:
+- LightEmission: Mistura aditiva da partícula com o fundo (0 a 1).
+- Brightness: Multiplica a intensidade luminosa acima do limite normal para disparar Bloom.
+- ZOffset: Desloca a profundidade de renderização em direção à câmera (evita corte pelo chão/corpo).
+- SpreadAngle: Ângulo de abertura do cone de disparo nos eixos X e Y (0,0 feixe reto; 180,180 esfera completa).
+- Drag: Resistência do ar que desacelera a partícula exponencialmente.
+- Squash: Estica ou achata a proporção da partícula ao longo da vida.
+- LockedToPart: Partículas acompanham a peça emissora (auras) ou ficam para trás no mundo (poeira/rastros).
+- Orientation: FacingCamera, VelocityParallel (faíscas/speed lines) e VelocityPerpendicular (anéis).
+
+Ritmo e Técnicas 3D de Efeitos:
+- Anticipation, Climax e Dissipation: Carga/aviso prévio, estouro principal e desaparecimento gradual.
+- Burst (Emit) vs Continuous (Rate): Emissão instantânea por script vs emissão contínua.
+- UV Scrolling / Texture Panning: Deslocar a textura continuamente sobre a malha.
+- Alpha Erosion / Dissolve: Textura some primeiro pelas bordas mais escuras da máscara de transparência.
+- Hitstop & Camera Shake (Trauma): Breve pausa de quadros no impacto + tremor de câmera.
+
+[BUILDING E MODELAGEM 3D AVANÇADA]
+Topologia e Malha (Blender para Roblox):
+- Polycount / Tri Count: Número total de triângulos de um modelo.
+- Quads, Tris e Ngons: Faces com 4, 3 ou 5+ vértices. Evitar Ngons.
+- Normals e Backface Culling: Direção visível da face; recalcular normais no Blender antes de recorrer a DoubleSided.
+- Flat Shading vs Smooth / Auto Smooth: Facetado vs suavizado vs arestas marcadas (Mark Sharp).
+- Bevel (Chanfro): Quebrar quinas secas de 90 graus.
+
+Texturização e Materiais:
+- UV Mapping / UV Unwrapping: Planificar a malha 3D em mapa 2D.
+- Color Palette Texturing: Reduzir UVs a pontos sobre uma imagem pequena de paleta de cores.
+- PBR (SurfaceAppearance): ColorMap/Albedo, NormalMap, RoughnessMap e MetalnessMap.
+- Texel Density: Proporção entre resolução da textura e tamanho real do objeto no mundo.
+- MaterialVariant: Materiais customizados reutilizáveis em Parts nativas.
+
+Composição de Cenário e Performance:
+- Silhouette & Readability: Clareza do contorno visto contra o céu.
+- Leading Lines e Sightlines: Elementos que guiam o olhar e corredores visuais desobstruídos.
+- Negative Space: Espaços abertos propositais para evitar poluição visual.
+- Instancing / Draw Calls: Reutilizar a mesma MeshPart reduz chamadas de desenho na GPU.
+- RenderFidelity e StreamingEnabled: Redução de detalhes à distância e carregamento dinâmico.
+- CanQuery e CanTouch: Desativar em peças decorativas para economizar raycasts e eventos .Touched.
+
+(Nesta etapa foi exibido um simulador interativo 2D no chat para testar SpreadAngle, Drag e Acceleration Y.)
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Faça um quiz interativo de 5 perguntas com situações reais no Roblox Studio para eu testar se aprendi essas nomenclaturas de VFX e Building.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Quiz interativo de 5 perguntas com situações reais no Roblox Studio:
+1. [Building] Faces invisíveis após importar do Blender -> Resposta: Normals invertidas afetadas por Backface Culling (recalcular normais no Blender).
+2. [VFX] Partículas cortadas pelo chão da pista -> Resposta: ZOffset.
+3. [VFX] Faíscas de supervelocidade na pista -> Resposta: Orientation em VelocityParallel, Squash ajustado, Drag alto e LockedToPart desativado.
+4. [Building] Otimização de detalhes decorativos no Hub -> Resposta: Desativar CanCollide, CanTouch e CanQuery.
+5. [Building] Faixas piscando na superfície da pista -> Resposta: Z-Fighting (elevar levemente a faixa no eixo Y ou eliminar faces coplanares).
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Gemini eu gostari de fazer um programa para testar vfx igual ao que você fez aqui no chat, achei muito legal
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Foi apresentada a arquitetura base usando HTML5 Canvas 2D + requestAnimationFrame e o mapeamento de propriedades do Roblox (Rate/Emit, SpreadAngle, Drag com decaimento exponencial Math.pow(0.5, drag * dt), Acceleration, LightEmission com globalCompositeOperation = 'lighter', VelocityParallel com Math.atan2 e LockedToPart).
+Também foi fornecido o protótipo completo vfx-lab.html com controles em tempo real, presets e exportação de script Luau.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Evolua o simulador Roblox VFX Lab 2D adicionando suporte a múltiplas camadas de emissores, ColorSequence (cor inicial para cor final) e SizeSequence na exportação para Luau.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Foi gerado o arquivo vfx-lab-v2.html com:
+- Múltiplas camadas de emissores (criar, duplicar, renomear, ocultar, emitir individualmente ou todas).
+- ColorSequence (cor inicial para cor final com barra de gradiente e exportação em ColorSequenceKeypoint).
+- SizeSequence (3 pontos: 0%, 50%, 100% com gráfico SVG em tempo real e exportação em NumberSequenceKeypoint).
+- Exportação Luau multi-camada criando Part otimizada (CanCollide/CanTouch/CanQuery = false), Attachment, todos os ParticleEmitter com atributo EmitCount e função emitAll().
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Estrutura o simulador nas linguagens e frameworks recomendados para projetos desse tipo
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Stack recomendada:
+- Linguagem: TypeScript
+- Motor de Renderização: Canvas 2D -> Three.js (WebGL) via interface IParticleRenderer
+- UI e Estado: Angular (Signals) + Tailwind CSS
+- Loop de Física: TypeScript puro fora da zona do Angular (NgZone.runOutsideAngular)
+- Exportação: Luau + .rbxmx
+
+Estrutura de pastas proposta separando core/models, core/engine, core/exporters, core/state e features (viewport, layers-panel, inspector, export-modal).
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Troque então porém com bastante optimização para não ficar muito pesado, quero também a possibilidade de conectar IA para manipulação e criação de vfx
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Otimizações aplicadas no Three.js (ThreeInstancedRenderer):
+- THREE.InstancedMesh: 1 draw call por camada (até 1.000 partículas usando PlaneGeometry(1,1)).
+- Object Pooling e objetos matemáticos reutilizáveis (tmpMatrix, tmpPos, tmpScale, tmpQuat, tmpColor) para zero Garbage Collection no loop.
+- depthWrite: false + AdditiveBlending.
+- Trava de pixelRatio em 1.5 e antialias: false.
+- Loop rodando em NgZone.runOutsideAngular.
+
+Integração com IA (VfxAiService):
+- Padrão State-In -> Structured JSON-Out para criar ou editar camadas.
+- Sanitizer obrigatório limitando rate, burst, lifetime e quantidade máxima de camadas.
+- Histórico Undo/Redo no VfxStateService.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Tem como criar uma mcp?
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Sim! Arquitetura da ponte:
+Agente de IA (Cliente MCP) <-> Servidor MCP (Node.js / stdio) <-> WebSocket (localhost:8765) <-> Simulador VFX 3D (Navegador).
+
+Tools iniciais criadas no vfx-mcp-server.ts (usando @modelcontextprotocol/sdk, zod e ws):
+- get_vfx_state
+- set_vfx_layers
+- update_layer
+- trigger_burst
+Mais o serviço VfxMcpBridgeService no Angular para sincronizar Signals via WebSocket.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Mostre como criar uma tool get_vfx_preview no MCP que pede um screenshot base64 do canvas Three.js via WebSocket para o agente de IA inspecionar visualmente o efeito gerado.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Implementado o padrão Request/Response com requestId e timeout no WebSocket:
+- Tool get_vfx_preview (com triggerBurst e delayMs) retornando conteúdo nativo MCP type: 'image' (mimeType: 'image/jpeg', Base64 puro).
+- No ThreeInstancedRenderer: método capturePreviewBase64(maxWidth = 768) que chama this.render() imediatamente antes da leitura (evitando preserveDrawingBuffer: true), redimensiona em um canvas auxiliar e exporta JPEG 82%.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Adicione uma tool set_camera_angle no MCP e no ThreeInstancedRenderer para a IA conseguir inspecionar o VFX de frente, de cima (top-down) e em ângulo isométrico antes de capturar o screenshot.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Adicionada a tool set_camera_angle com presets ('front', 'top', 'isometric', 'side', 'low'), distance e targetY.
+No ThreeInstancedRenderer, o método setCameraAngle desativa temporariamente o enableDamping do OrbitControls durante o snap para posicionar a câmera exatamente no ângulo pedido sem inércia antes do screenshot.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Adicione a tool export_rbxmx_file no servidor MCP de VFX para gerar e salvar o arquivo .rbxmx nativo do Roblox diretamente em uma pasta local.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Criado o módulo rbxmx-exporter.ts (XML v4 nativo do Roblox) e a tool export_rbxmx_file no servidor MCP:
+- Converte cores Hex para floats 0..1 (ColorSequence) e curvas para triplas (NumberSequence).
+- Salva EmitCount como IntValue filho de cada ParticleEmitter para garantir compatibilidade 100% segura no import.
+- Usa VFX_EXPORT_DIR (ou ./exports) para gravar o arquivo .rbxmx pronto para arrastar direto no Workspace do Roblox Studio.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Escreva o código completo do ParticleEngine 3D em TypeScript com Object Pooling pré-alocado, swap-and-pop e suporte a SpreadAngle esférico em 3D para conectar ao ThreeInstancedRenderer.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Implementado o ParticleEngine3D completo em TypeScript:
+- Pools pré-alocados (MAX_PARTICLES_PER_LAYER = 1000) sem alocação no loop.
+- Remoção O(1) via swap-and-pop mantendo partículas ativas contíguas no início do array.
+- Amostragem uniforme em calota esférica (sorteio de cosTheta) para SpreadAngle 3D real.
+- Throttle de estatísticas (FPS e contagem de partículas a cada 250ms).
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Mostre como configurar o arquivo JSON de clientes MCP para iniciar o vfx-mcp-server.ts localmente usando tsx ou build compilado em Node.js, incluindo a variável VFX_EXPORT_DIR.
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Foram mostradas as duas formas de configuração no bloco mcpServers:
+1. Build compilado em Node.js ("command": "node", apontando para dist/vfx-mcp-server.js) — recomendado.
+2. Desenvolvimento direto com tsx ("command": "npx", args: ["-y", "tsx", "..."]).
+Cuidados críticos: usar caminhos absolutos, nunca usar console.log() no servidor stdio (usar console.error()), e configurar a variável de ambiente VFX_EXPORT_DIR.
+
+
+--------------------------------------------------------------------------------
+USUÁRIO:
+--------------------------------------------------------------------------------
+Agora escreva o projeto completo com tudo que já falamos aqui para eu fazer a "instalação" completa agora
+
+--------------------------------------------------------------------------------
+GEMINI:
+--------------------------------------------------------------------------------
+Foi gerado e entregue o pacote completo roblox-vfx-lab-complete.zip (26 arquivos), contendo:
+1. roblox-vfx-mcp/ (Servidor MCP Node.js + TypeScript com todas as 7 tools e exportador .rbxmx).
+2. roblox-vfx-frontend/ (Simulador 3D em Angular + TypeScript + Tailwind CSS + Three.js com InstancedMesh, ParticleEngine3D, editor de camadas/curvas, presets, ponte WebSocket MCP e exportação Luau/.rbxmx).
+
+Passo a passo de instalação:
+1. cd roblox-vfx-lab-complete/roblox-vfx-mcp && npm install && npm run build
+2. cd roblox-vfx-lab-complete/roblox-vfx-frontend && npm install && npm start (abrir http://localhost:4200)
+3. Registrar dist/vfx-mcp-server.js no JSON de configuração MCP do cliente com VFX_EXPORT_DIR e reiniciar o agente.
+
+================================================================================
+FIM DO REGISTRO
+================================================================================
