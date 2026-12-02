@@ -82,7 +82,7 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-500" />
             </label>
 
-            <!-- Textura & Biblioteca Kenney + SyphoDev -->
+            <!-- Textura & Biblioteca Kenney + SyphoDev + Gemini -->
             <div class="flex flex-col gap-1.5 border-t border-slate-800 pt-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] uppercase tracking-wider text-slate-400">Biblioteca de Assets ({{ library.assets().length }})</span>
@@ -111,7 +111,7 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                         class="flex flex-col items-center p-1 rounded border transition-colors"
                         [ngClass]="layer.textureId === 'lib:' + asset.id ? 'bg-sky-950 border-sky-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'">
                         <img [src]="asset.url" [alt]="asset.name" class="w-10 h-10 object-contain" loading="lazy" />
-                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.id.replace('kenney_', '').replace('sypho_', '') }}</span>
+                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.id.replace('kenney_', '').replace('sypho_', '').replace('gemini_', '') }}</span>
                       </button>
                     }
                   </div>

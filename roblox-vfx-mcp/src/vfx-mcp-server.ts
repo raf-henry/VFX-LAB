@@ -700,10 +700,10 @@ server.tool(
 // TOOL 18: get_texture_catalog
 server.tool(
   'get_texture_catalog',
-  'Retorna um mosaico visual numerado da biblioteca padrão de 137 assets (Kenney + SyphoDev) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
+  'Retorna um mosaico visual numerado da biblioteca padrão de 145 assets (Kenney + SyphoDev + Gemini) filtrável por categoria e pack. Use textureId: "lib:<id>" nas camadas!',
   {
     category: z.string().optional().describe('Categoria: all, cracks, elements, flares, impacts, masks, rings, shapes, shards, sigils, slashes, smoke, specks, stars, swirls'),
-    pack: z.enum(['all', 'kenney', 'syphodev']).default('all'),
+    pack: z.enum(['all', 'kenney', 'syphodev', 'gemini']).default('all'),
     limit: z.number().min(4).max(24).default(16),
   },
   async ({ category, pack, limit }) => {

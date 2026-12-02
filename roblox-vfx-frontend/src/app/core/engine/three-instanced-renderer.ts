@@ -100,6 +100,7 @@ export class ThreeInstancedRenderer {
   private textureCanvases = new Map<string, HTMLCanvasElement>();
   private customTextureNames: string[] = [];
   private textureLoader = new THREE.TextureLoader();
+  private pendingTextureLoads = new Set<Promise<void>>();
   private libraryUrlResolver: ((textureId: string) => string | null) | null = null;
   private layerBundles = new Map<string, LayerMeshBundle>();
 
@@ -524,6 +525,23 @@ export class ThreeInstancedRenderer {
     this.libraryUrlResolver = fn;
   }
 
+  /**
+   * Pede as texturas de biblioteca das camadas e resolve quando todas carregaram
+   * (ou após `timeoutMs`). Usado antes das capturas da MCP: sem isso, a primeira
+   * captura depois de trocar uma textura sai com a camada invisível.
+   */
+  preloadLayerTextures(layers: EmitterLayer3D[], timeoutMs = 3000): Promise<void> {
+    for (const layer of layers) {
+      if (layer.textureId?.startsWith('lib:') && this.libraryUrlResolver?.(layer.textureId)) {
+        this.getTextureByKey(layer.textureId, layer.texturePreset ?? 'glow');
+      }
+    }
+    if (this.pendingTextureLoads.size === 0) return Promise.resolve();
+    const all = Promise.all([...this.pendingTextureLoads]).then(() => undefined);
+    const timeout = new Promise<void>((resolve) => setTimeout(resolve, timeoutMs));
+    return Promise.race([all, timeout]);
+  }
+
   private getTextureByKey(key: string, fallbackPreset: TexturePreset): THREE.Texture {
     const existing = this.textures.get(key);
     if (existing) return existing;
@@ -531,7 +549,12 @@ export class ThreeInstancedRenderer {
     if (key.startsWith('lib:') && this.libraryUrlResolver) {
       const url = this.libraryUrlResolver(key);
       if (url) {
-        const tex = this.textureLoader.load(url);
+        let settle!: () => void;
+        const loaded = new Promise<void>((resolve) => (settle = resolve));
+        this.pendingTextureLoads.add(loaded);
+        void loaded.then(() => this.pendingTextureLoads.delete(loaded));
+        // Erro de carga também libera a espera: a camada cai no visual padrão do Three.
+        const tex = this.textureLoader.load(url, () => settle(), undefined, () => settle());
         tex.colorSpace = THREE.SRGBColorSpace;
         this.textures.set(key, tex);
         return tex;

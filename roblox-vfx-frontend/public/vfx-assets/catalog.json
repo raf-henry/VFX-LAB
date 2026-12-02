@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 137,
+  "count": 145,
   "assets": [
     {
       "id": "kenney_circle_01",
@@ -1948,6 +1948,143 @@
         "radial"
       ],
       "url": "/vfx-assets/syphodev/swirls/vortex_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_flares_light_pillar_glow_00",
+      "name": "flares: light_pillar_glow_00",
+      "pack": "gemini",
+      "category": "flares",
+      "tags": [
+        "gemini",
+        "flares",
+        "pillar",
+        "beam",
+        "vertical",
+        "lightning",
+        "glow"
+      ],
+      "url": "/vfx-assets/gemini/flares/light_pillar_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_elements_electric_arc_cel_00",
+      "name": "elements: electric_arc_cel_00",
+      "pack": "gemini",
+      "category": "elements",
+      "tags": [
+        "gemini",
+        "elements",
+        "electric",
+        "lightning",
+        "arc",
+        "branch",
+        "cel"
+      ],
+      "url": "/vfx-assets/gemini/elements/electric_arc_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_rings_electric_ring_cel_00",
+      "name": "rings: electric_ring_cel_00",
+      "pack": "gemini",
+      "category": "rings",
+      "tags": [
+        "gemini",
+        "rings",
+        "electric",
+        "lightning",
+        "ring",
+        "crackle",
+        "cel"
+      ],
+      "url": "/vfx-assets/gemini/rings/electric_ring_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_elements_aura_flame_cel_00",
+      "name": "elements: aura_flame_cel_00",
+      "pack": "gemini",
+      "category": "elements",
+      "tags": [
+        "gemini",
+        "elements",
+        "flame",
+        "aura",
+        "fire",
+        "energy",
+        "cel"
+      ],
+      "url": "/vfx-assets/gemini/elements/aura_flame_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_impacts_impact_burst_cel_00",
+      "name": "impacts: impact_burst_cel_00",
+      "pack": "gemini",
+      "category": "impacts",
+      "tags": [
+        "gemini",
+        "impacts",
+        "impact",
+        "burst",
+        "star",
+        "anime",
+        "cel"
+      ],
+      "url": "/vfx-assets/gemini/impacts/impact_burst_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_slashes_speed_lines_cel_00",
+      "name": "slashes: speed_lines_cel_00",
+      "pack": "gemini",
+      "category": "slashes",
+      "tags": [
+        "gemini",
+        "slashes",
+        "speed",
+        "lines",
+        "motion",
+        "dash",
+        "cel"
+      ],
+      "url": "/vfx-assets/gemini/slashes/speed_lines_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_smoke_dust_puff_cel_00",
+      "name": "smoke: dust_puff_cel_00",
+      "pack": "gemini",
+      "category": "smoke",
+      "tags": [
+        "gemini",
+        "smoke",
+        "dust",
+        "smoke",
+        "puff",
+        "cloud",
+        "cel",
+        "shaded"
+      ],
+      "url": "/vfx-assets/gemini/smoke/dust_puff_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "gemini_stars_glint_star_glow_00",
+      "name": "stars: glint_star_glow_00",
+      "pack": "gemini",
+      "category": "stars",
+      "tags": [
+        "gemini",
+        "stars",
+        "glint",
+        "star",
+        "sparkle",
+        "4-point",
+        "glow"
+      ],
+      "url": "/vfx-assets/gemini/stars/glint_star_glow_00.png",
       "robloxAssetId": ""
     }
   ]

@@ -24,6 +24,17 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · Pack "gemini" na biblioteca + captura espera texturas
+- **O quê:** 8 texturas novas geradas no Gemini web (2 folhas 2×2) entram como o pack `gemini` (145 assets no total):
+  - **elétricas:** `light_pillar_glow_00` (flares), `electric_arc_cel_00` e `aura_flame_cel_00` (elements), `electric_ring_cel_00` (rings);
+  - **gerais:** `impact_burst_cel_00` (impacts), `speed_lines_cel_00` (slashes), `dust_puff_cel_00` (smoke, RGB sombreado + alpha sólido), `glint_star_glow_00` (stars).
+
+  O Form Elétrica agora usa 4 delas. **Correção:** a primeira captura depois de trocar uma textura `lib:` saía com a camada invisível, porque a textura carrega de forma assíncrona e a captura determinística não esperava. Agora a ponte chama `prepare()`, que espera o carregamento (timeout de 3 s), antes do burst.
+- **Arquivos:** `roblox-vfx-frontend/public/vfx-assets/gemini/**`, `catalog.json`; `vfx-asset-library.service.ts` e `app.component.ts` (pack `gemini`); `three-instanced-renderer.ts` (`preloadLayerTextures`); `vfx-mcp-bridge.service.ts` (`SimTimelineHandler.prepare`); `viewport-3d.component.ts`; `vfx-mcp-server.ts` (enum de pack); `vfx-knowledge.ts` (contagem); `scripts/slice-gemini-sheet.sh` (novo: folha 2×2 → PNGs, com o prompt usado); `reference/video-ESIHuJgAnsM/form-eletrica-aura.layers.json`.
+- **Contratos:** `get_texture_catalog` aceita `pack: "gemini"`. As mensagens WS não mudaram.
+- **Testado:** build do MCP, `smoke-check`, `tsc` do frontend; `get_texture_catalog({pack:"gemini"})` lista os 8; contact sheet com as texturas novas logo após o recarregamento da página (antes da correção, saía sem elas); o script reproduz os PNGs byte a byte. **Não testado:** os PNGs no Roblox Studio (precisam ser enviados e cadastrados em `texture-asset-ids.json`).
+- **Observação:** o `catalog.json` tem um campo `robloxAssetId` que o exportador não usa (ele usa `texture-asset-ids.json`). Vale unificar.
+
 ### 2026-12-02 · [claude] · VFX "Form Elétrica" recriado a partir de vídeo
 - **O quê:** recriei no lab o efeito do Short https://www.youtube.com/shorts/ESIHuJgAnsM (a partir de 0:09): uma transformação elétrica com ativação (clarão branco, pilares de luz verticais, chuva de brilhos) seguida de aura contínua (contorno branco→violeta subindo, brilhos em estrela, fumaça índigo sutil para contraste no tema Dia). São 6 camadas, nota A, pico de 107 partículas, overdraw 58,7, clipping ≤ 0,3%.
 - **Arquivos:** `reference/video-ESIHuJgAnsM/form-eletrica-aura.layers.json` (camadas, para recarregar com `set_vfx_layers`). O MP4 baixado fica na mesma pasta, mas está no `.gitignore` (`reference/**/*.mp4`). O export `exports-vfx/Form_Eletrica_Aura.rbxmx` não é versionado.

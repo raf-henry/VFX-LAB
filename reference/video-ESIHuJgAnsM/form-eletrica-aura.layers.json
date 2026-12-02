@@ -52,7 +52,7 @@
       "rotation": 0,
       "rotSpeed": 0,
       "texturePreset": "spark",
-      "textureId": "",
+      "textureId": "lib:gemini_flares_light_pillar_glow_00",
       "shape": "cylinder",
       "shapeRadius": 2.8,
       "color": {
@@ -87,7 +87,7 @@
       "rotation": 0,
       "rotSpeed": 0,
       "texturePreset": "star",
-      "textureId": "",
+      "textureId": "lib:gemini_stars_glint_star_glow_00",
       "shape": "cylinder",
       "shapeRadius": 2,
       "color": {
@@ -122,7 +122,7 @@
       "rotation": 0,
       "rotSpeed": 0,
       "texturePreset": "glow",
-      "textureId": "",
+      "textureId": "lib:gemini_elements_aura_flame_cel_00",
       "shape": "cylinder",
       "shapeRadius": 1.8,
       "color": {
@@ -157,7 +157,7 @@
       "rotation": 0,
       "rotSpeed": 0,
       "texturePreset": "star",
-      "textureId": "",
+      "textureId": "lib:gemini_stars_glint_star_glow_00",
       "shape": "sphere",
       "shapeRadius": 1.7,
       "color": {

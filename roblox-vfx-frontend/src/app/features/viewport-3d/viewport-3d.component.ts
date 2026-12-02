@@ -284,6 +284,7 @@ export class Viewport3dComponent implements AfterViewInit, OnDestroy {
     );
     this.mcp.registerTelemetryHandler(() => this.engine.getTelemetry());
     this.mcp.registerTimelineHandler({
+      prepare: () => this.renderer.preloadLayerTextures(this.state.layers()),
       burst: () => {
         this.engine.syncLayers(this.state.layers());
         this.engine.emitAll();

@@ -152,7 +152,7 @@ Use nomes PascalCase descritivos (\`Core_Flash\`, \`Shock_Ring\`, \`Edge_Sparks\
 
 ## 6. Texturas
 
-**Durante o design:** use a biblioteca do lab (\`textureId: "lib:<id>"\`, 137 assets Kenney + SyphoDev). Categorias por papel:
+**Durante o design:** use a biblioteca do lab (\`textureId: "lib:<id>"\`, 145 assets Kenney + SyphoDev + Gemini). Categorias por papel:
 
 | Papel | Categorias |
 |---|---|

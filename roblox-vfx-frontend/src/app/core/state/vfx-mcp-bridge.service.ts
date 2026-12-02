@@ -28,6 +28,8 @@ export interface SceneOptionsPatch {
 }
 
 export interface SimTimelineHandler {
+  /** Resolve quando as texturas das camadas atuais estiverem carregadas. */
+  prepare(): Promise<void>;
   burst(): void;
   advanceMs(ms: number): void;
 }
@@ -87,14 +89,18 @@ export class VfxMcpBridgeService {
    * Dispara o burst (opcional) e executa `fn` quando a simulação tiver avançado `delayMs`.
    * Com o timeline registrado, avança de forma síncrona e determinística (não depende do
    * requestAnimationFrame, que o Chrome pausa em abas ocultas ou janelas cobertas).
+   * Antes, espera as texturas das camadas carregarem (a espera vem antes do burst,
+   * então o tempo real que passa nela não afeta o resultado).
    * Sem ele, mantém o comportamento antigo baseado em tempo real.
    */
   private runAtSimTime(triggerBurst: boolean, delayMs: number, fn: () => void): void {
     const timeline = this.timelineHandler;
     if (timeline) {
-      if (triggerBurst) timeline.burst();
-      timeline.advanceMs(Math.max(0, delayMs));
-      fn();
+      void timeline.prepare().then(() => {
+        if (triggerBurst) timeline.burst();
+        timeline.advanceMs(Math.max(0, delayMs));
+        fn();
+      });
       return;
     }
     if (triggerBurst) this.state.requestBurst('ALL');
@@ -182,16 +188,9 @@ export class VfxMcpBridgeService {
         const frameStats: { delayMs: number; telemetry: unknown }[] = [];
         let completed = 0;
         const timeline = this.timelineHandler;
-
-        if (timeline) {
-          // Caminho determinístico: avança só a diferença entre um quadro e o próximo.
-          if (triggerBurst) timeline.burst();
-        } else if (triggerBurst) {
-          this.state.requestBurst('ALL');
-        }
         let simulatedMs = 0;
 
-        sortedDelays.forEach((delay, index) => {
+        const runSequence = () => sortedDelays.forEach((delay, index) => {
           const captureFrame = () => {
             const cap = this.captureHandler!({
               debugOverlay: Boolean(msg.debugOverlay),
@@ -229,6 +228,18 @@ export class VfxMcpBridgeService {
             setTimeout(captureFrame, Math.max(0, delay));
           }
         });
+
+        if (timeline) {
+          // Caminho determinístico: espera as texturas, dispara e avança só a
+          // diferença entre um quadro e o próximo.
+          void timeline.prepare().then(() => {
+            if (triggerBurst) timeline.burst();
+            runSequence();
+          });
+        } else {
+          if (triggerBurst) this.state.requestBurst('ALL');
+          runSequence();
+        }
       } else if (msg.type === 'COMPARE_SNAPSHOT' && this.captureHandler) {
         const wait = typeof msg.delayMs === 'number' ? msg.delayMs : (msg.triggerBurst ? 200 : 0);
         this.runAtSimTime(Boolean(msg.triggerBurst), wait, async () => {

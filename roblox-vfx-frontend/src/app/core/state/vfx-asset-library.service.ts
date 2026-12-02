@@ -4,7 +4,7 @@ import { TEXTURE_PRESET_ASSETS, TexturePreset } from '../models/emitter-layer.mo
 export interface LibraryAsset {
   id: string;
   name: string;
-  pack: 'kenney' | 'syphodev';
+  pack: 'kenney' | 'syphodev' | 'gemini';
   category: string;
   tags: string[];
   url: string;
