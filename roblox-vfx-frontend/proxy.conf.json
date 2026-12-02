@@ -1,0 +1,9 @@
+{
+  "/rbx-thumbnails": {
+    "target": "https://thumbnails.roblox.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/rbx-thumbnails": "" },
+    "logLevel": "warn"
+  }
+}

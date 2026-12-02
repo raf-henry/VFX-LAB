@@ -1,5 +1,6 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { VfxStateService } from './vfx-state.service';
+import { VfxAssetLibraryService } from './vfx-asset-library.service';
 import { CameraPreset } from '../engine/three-instanced-renderer';
 import { EngineTelemetry } from '../engine/particle-engine-3d';
 import {
@@ -55,13 +56,17 @@ export class VfxMcpBridgeService {
   private lastSnapshotBase64: string | null = null;
   private lastSnapshotTelemetry: (EngineTelemetry & FramePixelMetrics) | null = null;
 
-  constructor(private readonly state: VfxStateService) {
+  constructor(
+    private readonly state: VfxStateService,
+    private readonly library: VfxAssetLibraryService
+  ) {
     this.connect();
 
+    // Reenvia quando as camadas OU os IDs do Roblox cadastrados na biblioteca mudam.
     effect(() => {
-      const layers = this.state.layers();
+      const msg = this.buildStateSync();
       if (this.ws?.readyState === WebSocket.OPEN) {
-        this.ws.send(JSON.stringify({ type: 'STATE_SYNC', layers }));
+        this.ws.send(msg);
       }
     });
 
@@ -75,6 +80,18 @@ export class VfxMcpBridgeService {
 
   registerCaptureHandler(fn: (opts?: { debugOverlay?: boolean; includeReference?: boolean }) => CaptureFrameOutput): void {
     this.captureHandler = fn;
+  }
+
+  /**
+   * STATE_SYNC leva também `textureAssetIds` (lib:<id> -> ID do Roblox digitado na biblioteca).
+   * O hub repassa a mensagem inteira às MCPs, que usam esses IDs no export_rbxmx_file.
+   */
+  private buildStateSync(): string {
+    return JSON.stringify({
+      type: 'STATE_SYNC',
+      layers: this.state.layers(),
+      textureAssetIds: this.library.textureAssetIdMap(),
+    });
   }
 
   registerTelemetryHandler(fn: () => EngineTelemetry): void {
@@ -133,7 +150,7 @@ export class VfxMcpBridgeService {
 
     this.ws.onopen = () => {
       this.connected.set(true);
-      this.ws?.send(JSON.stringify({ type: 'STATE_SYNC', layers: this.state.layers() }));
+      this.ws?.send(this.buildStateSync());
       this.ws?.send(JSON.stringify({ type: 'ANNOTATIONS_SYNC', annotations: this.state.annotations() }));
     };
 

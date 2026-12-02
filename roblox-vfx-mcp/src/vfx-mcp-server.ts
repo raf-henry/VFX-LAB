@@ -37,6 +37,7 @@ async function loadTextureAssetMap(): Promise<{ path: string; map: Record<string
 }
 
 let lastKnownState: ExportableLayer[] = [];
+let browserTextureAssetIds: Record<string, string> = {};
 let lastAnnotations: unknown[] = [];
 let latestTelemetry: Record<string, any> | null = null;
 let savedVisibilityBeforeSolo: Record<string, boolean> | null = null;
@@ -80,6 +81,12 @@ function rejectPending(requestId: string, message: string): void {
 const hub = new SharedVfxHub(WS_PORT, (msg) => {
   if (msg.type === 'STATE_SYNC' && Array.isArray(msg.layers)) {
     lastKnownState = msg.layers;
+    // IDs do Roblox digitados na biblioteca da interface (lib:<id> -> rbxassetid)
+    if (msg.textureAssetIds && typeof msg.textureAssetIds === 'object') {
+      browserTextureAssetIds = Object.fromEntries(
+        Object.entries(msg.textureAssetIds as Record<string, unknown>).filter(([, v]) => typeof v === 'string')
+      ) as Record<string, string>;
+    }
   } else if (msg.type === 'ANNOTATIONS_SYNC' && Array.isArray(msg.annotations)) {
     lastAnnotations = msg.annotations;
   } else if (msg.type === 'MCP_PEER_ERROR' && msg.requestId) {
@@ -387,7 +394,8 @@ server.tool(
 
       const fileMap = await loadTextureAssetMap();
       const result = generateRbxmx(safeName, lastKnownState, {
-        textureAssetIds: { ...fileMap.map, ...(textureAssetIds ?? {}) },
+        // prioridade: arquivo < IDs digitados na interface < parâmetro da chamada
+        textureAssetIds: { ...fileMap.map, ...browserTextureAssetIds, ...(textureAssetIds ?? {}) },
       });
       await mkdir(targetDir, { recursive: true });
       await writeFile(filePath, result.xml, 'utf-8');

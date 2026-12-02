@@ -13,6 +13,7 @@ import {
   SceneTheme,
   TexturePreset,
 } from '../models/emitter-layer.model';
+import { isRobloxAssetTexture, resolveRobloxImageUrl } from './roblox-thumbnails';
 import {
   analyzeCanvasPixels,
   buildTextureCatalogBase64,
@@ -540,8 +541,11 @@ export class ThreeInstancedRenderer {
    */
   preloadLayerTextures(layers: EmitterLayer3D[], timeoutMs = 3000): Promise<void> {
     for (const layer of layers) {
-      if (layer.textureId?.startsWith('lib:') && this.libraryUrlResolver?.(layer.textureId)) {
-        this.getTextureByKey(layer.textureId, layer.texturePreset ?? 'glow');
+      if (
+        (layer.textureId?.startsWith('lib:') && this.libraryUrlResolver?.(layer.textureId))
+        || isRobloxAssetTexture(layer.textureId)
+      ) {
+        this.getTextureByKey(layer.textureId.trim(), layer.texturePreset ?? 'glow');
       }
     }
     if (this.pendingTextureLoads.size === 0) return Promise.resolve();
@@ -567,6 +571,32 @@ export class ThreeInstancedRenderer {
         this.textures.set(key, tex);
         return tex;
       }
+    }
+
+    if (isRobloxAssetTexture(key)) {
+      // Mostra o preset enquanto a miniatura do Roblox é resolvida e baixada; depois troca a imagem.
+      const tex = new THREE.CanvasTexture(this.getPresetCanvas(fallbackPreset));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.textures.set(key, tex);
+      let settle!: () => void;
+      const loaded = new Promise<void>((resolve) => (settle = resolve));
+      this.pendingTextureLoads.add(loaded);
+      void loaded.then(() => this.pendingTextureLoads.delete(loaded));
+      void resolveRobloxImageUrl(key).then((url) => {
+        if (!url) {
+          console.warn(`[VFX-LAB] Não foi possível carregar ${key} (asset inexistente, não é Image, ou proxy /rbx-thumbnails fora do ar).`);
+          this.textures.delete(key); // permite nova tentativa na próxima troca
+          settle();
+          return;
+        }
+        this.textureLoader.load(
+          url,
+          (img) => { tex.image = img.image; tex.needsUpdate = true; settle(); },
+          undefined,
+          () => settle()
+        );
+      });
+      return tex;
     }
 
     const canvas = this.textureCanvases.get(key) ?? this.getPresetCanvas(fallbackPreset);
@@ -612,6 +642,8 @@ export class ThreeInstancedRenderer {
       textureKey = layer.textureId;
     } else if (layer.textureId?.startsWith('custom:') && this.textureCanvases.has(layer.textureId)) {
       textureKey = layer.textureId;
+    } else if (isRobloxAssetTexture(layer.textureId)) {
+      textureKey = layer.textureId.trim();
     }
 
     let bundle = this.layerBundles.get(layer.id);

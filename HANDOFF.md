@@ -26,6 +26,19 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 
 ---
 
+### 2026-12-02 · [claude] · Campo rbxassetid funciona: prévia no lab + IDs chegam à MCP
+- **Problema relatado:** colocar `rbxassetid://98983394031382` "não fazia nada". Os dois campos eram mudos:
+  - o campo de textura da camada só carregava `lib:` e `custom:`, então um `rbxassetid://` mostrava o preset;
+  - o campo "Roblox AssetId p/ …" salvava só no localStorage, sem retorno visual, e o `export_rbxmx_file` da MCP não via esse ID.
+- **O quê:**
+  - **Prévia:** `roblox-thumbnails.ts` resolve o ID pela API de miniaturas do Roblox, via o proxy novo do `ng serve` (`proxy.conf.json`: `/rbx-thumbnails` → thumbnails.roblox.com; a API não libera CORS). A imagem vem de tr.rbxcdn.com, que libera CORS, como PNG 420² com alpha.
+  - **Simulador:** aplica a imagem nas partículas quando a textura é `rbxassetid://…` (o preset aparece enquanto carrega, e as capturas da MCP esperam o carregamento).
+  - **Os dois campos:** mostram a miniatura e "✓ Asset do Roblox", ou um aviso com a causa provável (não é Image, proxy fora do ar, formato inválido).
+  - **MCP:** o `STATE_SYNC` agora leva `textureAssetIds` (IDs digitados na biblioteca), que o hub já repassa inteiro, inclusive o hub antigo. A MCP usa esses IDs no export com prioridade arquivo < interface < parâmetro.
+- **Arquivos:** frontend `proxy.conf.json` (novo), `angular.json` (`proxyConfig`), `core/engine/roblox-thumbnails.ts` (novo), `three-instanced-renderer.ts`, `app.component.ts`, `core/state/vfx-mcp-bridge.service.ts`, `vfx-asset-library.service.ts`; MCP `vfx-mcp-server.ts`.
+- **Contratos:** `STATE_SYNC` ganhou o campo opcional `textureAssetIds`; quem não conhece o campo o ignora.
+- **Testado:** `tsc`; build do MCP; `smoke-check`; o asset do usuário é do tipo Image e a miniatura existe; proxy testado num `ng serve` temporário na porta 4201; teste de hub + peer com simulador falso: o ID enviado no `STATE_SYNC` sai no `.rbxmx` exportado pela MCP. **Não testado:** a imagem nas partículas e a UI nova no navegador; evitei abrir uma segunda aba do lab para não tirar o simulador do usuário do hub. **Exige reiniciar o `npm start`**, porque proxy não recarrega sozinho.
+
 ### 2026-12-02 · [claude] · Exportador .rbxmx único (interface = MCP) + Luau alinhado
 - **O quê:**
   - `roblox-vfx-frontend/src/app/core/exporters/rbxmx-exporter.ts` virou só um reexport de `roblox-vfx-mcp/src/rbxmx-exporter.ts`, então o botão "Baixar .rbxmx" e a ferramenta `export_rbxmx_file` usam o mesmo código.

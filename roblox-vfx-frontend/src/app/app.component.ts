@@ -7,6 +7,7 @@ import { LibraryAsset, VfxAssetLibraryService } from './core/state/vfx-asset-lib
 import { Curve3Point, EmissionShape, TexturePreset } from './core/models/emitter-layer.model';
 import { generateLuauScript } from './core/exporters/luau-exporter';
 import { generateRbxmx } from './core/exporters/rbxmx-exporter';
+import { isRobloxAssetTexture, parseRobloxAssetId, resolveRobloxImageUrl } from './core/engine/roblox-thumbnails';
 
 @Component({
   selector: 'app-root',
@@ -129,8 +130,11 @@ import { generateRbxmx } from './core/exporters/rbxmx-exporter';
               </div>
 
               <input type="text" placeholder="lib:<id> ou rbxassetid://..." [ngModel]="layer.textureId"
-                (ngModelChange)="state.updateActiveLayer({ textureId: $event })"
+                (ngModelChange)="state.updateActiveLayer({ textureId: ($event || '').trim() })"
                 class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+              @if (isRobloxTexture(layer.textureId)) {
+                <ng-container *ngTemplateOutlet="robloxStatus; context: { $implicit: robloxPreview(layer.textureId), note: 'aplicado nas partículas (prévia de até 420 px)' }" />
+              }
 
               @if (library.getByTextureId(layer.textureId); as selectedAsset) {
                 <label class="flex flex-col gap-0.5 bg-slate-900/70 border border-slate-800 rounded p-1.5">
@@ -138,8 +142,30 @@ import { generateRbxmx } from './core/exporters/rbxmx-exporter';
                   <input type="text" placeholder="rbxassetid://123456789" [ngModel]="selectedAsset.robloxAssetId"
                     (ngModelChange)="library.setRobloxAssetId(selectedAsset.id, $event)"
                     class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] text-slate-100" />
+                  @if (selectedAsset.robloxAssetId) {
+                    @if (isValidRobloxId(selectedAsset.robloxAssetId)) {
+                      <ng-container *ngTemplateOutlet="robloxStatus; context: { $implicit: robloxPreview(selectedAsset.robloxAssetId), note: 'salvo: usado ao exportar (botão e MCP)' }" />
+                    } @else {
+                      <span class="text-[10px] text-amber-300">Formato inválido. Use rbxassetid://123456789 ou só o número.</span>
+                    }
+                  }
                 </label>
               }
+
+              <ng-template #robloxStatus let-status let-note="note">
+                @if (status === 'loading') {
+                  <span class="text-[10px] text-slate-400">Buscando o asset no Roblox…</span>
+                } @else if (status === 'error') {
+                  <span class="text-[10px] leading-snug text-amber-300">
+                    Não carregou. Confira se o ID é de um asset do tipo Image (não Decal) e se o <code>npm start</code> foi reiniciado depois da atualização (o proxy /rbx-thumbnails precisa dele).
+                  </span>
+                } @else {
+                  <span class="flex items-center gap-1.5 text-[10px] text-emerald-300">
+                    <img [src]="status" alt="" class="w-7 h-7 object-contain rounded bg-slate-950 border border-slate-700" />
+                    ✓ Asset do Roblox: {{ note }}
+                  </span>
+                }
+              </ng-template>
             </div>
 
             <!-- Emissão & Forma -->
@@ -387,6 +413,34 @@ export class AppComponent {
     public readonly state: VfxStateService,
     public readonly library: VfxAssetLibraryService
   ) {}
+
+  /** Estado da prévia por ID do Roblox: URL do PNG, 'loading' ou 'error'. */
+  readonly robloxPreviews = signal<Record<string, string>>({});
+
+  isRobloxTexture(value: string | undefined): boolean {
+    return isRobloxAssetTexture(value);
+  }
+
+  isValidRobloxId(value: string | undefined): boolean {
+    return parseRobloxAssetId(value) !== null;
+  }
+
+  /** Lido pelo template; a busca roda fora do ciclo de renderização (microtask). */
+  robloxPreview(value: string | undefined): string {
+    const id = parseRobloxAssetId(value);
+    if (!id) return 'error';
+    const current = this.robloxPreviews()[id];
+    if (current === undefined) {
+      queueMicrotask(() => {
+        if (this.robloxPreviews()[id] !== undefined) return;
+        this.robloxPreviews.update((m) => ({ ...m, [id]: 'loading' }));
+        void resolveRobloxImageUrl(id).then((url) =>
+          this.robloxPreviews.update((m) => ({ ...m, [id]: url ?? 'error' }))
+        );
+      });
+    }
+    return current ?? 'loading';
+  }
 
   /** Aplica a textura da biblioteca; folhas de flipbook já configuram grade e modo. */
   applyLibraryAsset(asset: LibraryAsset): void {
