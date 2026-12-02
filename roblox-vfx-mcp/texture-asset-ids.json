@@ -1,0 +1,4 @@
+{
+  "$comment": "Mapa usado pelo export_rbxmx_file. Chave: textureId do lab (lib:<id>, custom:<nome> ou preset:<nome>). Valor: rbxassetid://<ID> ou só o número. Chaves que começam com $ são ignoradas.",
+  "$exemplo": "\"lib:kenney_smoke_04\": \"rbxassetid://1234567890\""
+}

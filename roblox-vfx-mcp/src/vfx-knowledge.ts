@@ -22,27 +22,32 @@ Leia este documento antes do primeiro \`set_vfx_layers\`. Quando duas regras ent
 
 ## 1. O que cada parâmetro vira no Roblox Studio
 
-O \`export_rbxmx_file\` gera um Part invisível e ancorado, com um Attachment \`VFX_Root\` contendo um \`ParticleEmitter\` por camada visível. Projete pensando no que de fato chega ao Studio:
+O \`export_rbxmx_file\` gera um Part invisível e ancorado com:
+- um ModuleScript \`PlayVfx\` que dispara os bursts;
+- um Attachment \`VFX_Root\` com os emitters sem forma;
+- um Part próprio (soldado ao raiz) para cada camada com forma.
+
+Projete pensando no que de fato chega ao Studio:
 
 | Camada no lab | ParticleEmitter | Consequência prática |
 |---|---|---|
-| \`rate\` | \`Rate\` (partículas por segundo, contínuo) | \`rate: 0\` = camada só de burst. Qualquer \`rate > 0\` emite sem parar enquanto \`Enabled\` estiver ligado. |
-| \`burst\` | IntValue \`EmitCount\` | O Studio **não dispara sozinho**. Um script precisa chamar \`emitter:Emit(EmitCount)\` (snippet na seção 8). |
-| \`emitDelay\` | NumberValue \`EmitDelay\` | O mesmo script aplica o atraso (\`task.delay\`). |
-| \`speed\` | \`Speed\` (mín = máx) | Sem variação aleatória: a variedade vem de \`spreadAngle\`, da forma do emissor e de \`rotation\`. |
+| \`rate\` | \`Rate\` (partículas por segundo, contínuo) | \`rate: 0\` = camada só de burst, exportada com \`Enabled = false\`. \`rate > 0\` sai com \`Enabled = true\` e emite sem parar. |
+| \`burst\` | IntValue \`EmitCount\` | O Studio não dispara sozinho: rode \`require(efeito.PlayVfx)(efeito)\`, que chama \`emitter:Emit(EmitCount)\` em cada emitter. |
+| \`emitDelay\` | NumberValue \`EmitDelay\` | O \`PlayVfx\` aplica o atraso com \`task.delay\`. |
+| \`speed\` | \`Speed\` de 0,8× a 1,2× | Mesma variação que o simulador usa, então o Studio reproduz o que você aprovou no lab. |
 | \`spreadAngle\` | \`SpreadAngle\` (X = Y) | 0 = jato reto; 180 = esfera completa. |
 | \`drag\` | \`Drag\` | Meia-vida da velocidade = 1/drag segundos (drag 4 → perde metade da velocidade a cada 0,25 s). |
 | \`accelY\` | \`Acceleration\` (0, y, 0) | Partículas não sentem a gravidade do workspace; a "gravidade" é só esse valor. Negativo cai, positivo sobe. |
-| \`lifetime\` | \`Lifetime\` (mín = máx) | Todas as partículas da camada morrem juntas, então escalone as camadas com \`emitDelay\`. |
+| \`lifetime\` | \`Lifetime\` de 0,85× a 1,15× | Mesma variação do simulador. As partículas de uma camada morrem quase juntas, então escalone as fases com \`emitDelay\`. |
 | \`size\` (start/mid/end) | \`Size\`, NumberSequence em 0 / 0,5 / 1 | Em studs. |
 | \`transparency\` (start/mid/end) | \`Transparency\` em 0 / 0,5 / 1 | 0 = opaco, 1 = invisível. |
 | \`color\` (start/end) | \`Color\`, ColorSequence de 2 pontos | Não há cor intermediária. Para 3 tons, use 2 camadas. |
 | \`squash\` | \`Squash\` constante | Se \`|squash| > 0,05\`, o export usa \`Orientation = VelocityParallel\`: a partícula se alinha à direção do movimento. **Só use com \`speed > 0\`.** |
 | \`rotation\` / \`rotSpeed\` | \`Rotation\` 0..rotation (aleatório) / \`RotSpeed\` | \`rotation: 360\` quebra a repetição visual da fumaça. |
 | \`additive\` | \`LightEmission\` 1 (true) ou 0 (false) | \`LightInfluence\` é sempre 0: o efeito ignora a iluminação do mapa. |
-| \`shape\` | \`Shape\` (box, sphere, cylinder, disc) | **\`shapeRadius\` não é exportado.** No Studio, se o volume importar, mova o emitter para um Part com cerca de 2×shapeRadius de lado. |
+| \`shape\` + \`shapeRadius\` | \`Shape\` (box, sphere, cylinder, disc) | O emitter vai para um Part \`<Nome>_Shape\` com lado de 2 × shapeRadius, soldado ao raiz. Raio e volume batem com o lab; a orientação do plano do \`disc\` e do eixo do \`cylinder\` deve ser conferida no Studio. |
 | \`lockedToPart\` | \`LockedToPart\` | As partículas seguem o emissor (auras, círculos mágicos presos ao corpo). |
-| \`textureId\` / \`texturePreset\` | \`Texture\` | **Só \`rbxassetid://\` e \`rbxasset://\` são exportados.** \`lib:<id>\`, \`custom:<nome>\` e os presets viram texturas genéricas do Roblox (sparkles, smoke, fire_sparks). Veja a seção 6. |
+| \`textureId\` / \`texturePreset\` | \`Texture\` | \`rbxassetid://\` passa direto. \`lib:<id>\`, \`custom:<nome>\` e \`preset:<nome>\` são trocados pelo ID cadastrado em \`texture-asset-ids.json\` (ou no parâmetro \`textureAssetIds\`). Sem ID, viram uma textura genérica do Roblox, e o export lista cada caso. Veja a seção 6. |
 
 ### Limites do simulador (o schema rejeita valores fora deles)
 - \`rate\` 0–200 · \`burst\` 1–120 · \`emitDelay\` 0–5 s · \`lifetime\` 0,15–5 s
@@ -163,12 +168,12 @@ Use nomes PascalCase descritivos (\`Core_Flash\`, \`Shock_Ring\`, \`Edge_Sparks\
 
 Use \`generate_texture\` (voronoi, spiral, burst_rays, soft_cloud, ring_energy) quando nada no catálogo servir.
 
-**Antes de exportar** (lembre que \`lib:\` e \`custom:\` não chegam ao Studio):
+**Antes de exportar** (\`lib:\` e \`custom:\` só chegam ao Studio se tiverem um ID do Roblox):
 1. Envie o PNG ao Roblox (Asset Manager ou Creator Hub) e copie o ID.
-2. Aplique com \`update_layer(nome, { textureId: "rbxassetid://<ID>" })\`.
-3. Exporte.
+2. Cadastre-o uma vez em \`roblox-vfx-mcp/texture-asset-ids.json\` (ex.: \`"lib:kenney_smoke_04": "rbxassetid://123"\`). Todo export seguinte usa o ID automaticamente, e você continua desenhando com \`lib:\` no lab.
+3. Para um ID pontual, passe \`textureAssetIds\` no \`export_rbxmx_file\`, que tem prioridade sobre o arquivo.
 
-Se não houver ID ainda, exporte assim mesmo e **avise o usuário** de quais camadas ficaram com textura genérica.
+Se a resposta do export listar texturas genéricas (\`ATENÇÃO: ... usaram textura genérica\`), **repasse a lista ao usuário**: o efeito no Studio vai parecer diferente do lab até os IDs serem cadastrados.
 
 **Boas práticas de textura:**
 - Use 256–512 px. O Roblox reduz imagens maiores e o ganho visual é nulo em partículas.
@@ -188,7 +193,7 @@ Se não houver ID ainda, exporte assim mesmo e **avise o usuário** de quais cam
 | Partículas somem de repente | \`transparency.end\` < 1 com \`size.end\` > 0 | \`transparency.end = 1\` ou \`size.end = 0\` |
 | Some no tema Dia | Todas as camadas aditivas | Adicionar 1 camada escura não aditiva |
 | Anel voa para longe ou fica invisível | \`speed\` > 0 em anel emitido de um ponto | \`speed: 0\`, \`burst\` 1–2, \`size\` crescente |
-| Efeito igual em todo disparo | Speed e lifetime sem variação no export | Mais \`spreadAngle\`, emissor com forma (\`sphere\`/\`disc\`), \`rotation: 360\` |
+| Efeito igual em todo disparo | \`spreadAngle\` baixo e emissão de um ponto | Mais \`spreadAngle\`, emissor com forma (\`sphere\`/\`disc\`), \`rotation: 360\` |
 | Riscos girando estranho | \`squash\` com \`speed: 0\` (VelocityParallel sem velocidade) | \`squash: 0\` nessa camada, ou dar velocidade |
 
 ---
@@ -202,25 +207,16 @@ Se não houver ID ainda, exporte assim mesmo e **avise o usuário** de quais cam
 - [ ] Toda camada termina com \`transparency.end = 1\` ou \`size.end = 0\`.
 - [ ] Pelo menos 1 camada \`additive: false\`, exceto em efeitos de pura luz (raio, aura de energia).
 - [ ] Nomes PascalCase descritivos.
-- [ ] Texturas \`rbxassetid://\` aplicadas, ou o usuário avisado sobre as texturas genéricas.
-- [ ] Usuário informado de que o burst precisa de script no Studio:
+- [ ] Nenhuma textura genérica na resposta do export, ou o usuário avisado da lista.
+- [ ] Usuário informado de como disparar no Studio. O \`.rbxmx\` já traz o ModuleScript \`PlayVfx\`:
 
 \`\`\`lua
--- Dispara um efeito exportado pelo VFX Lab (Part > Attachment VFX_Root > ParticleEmitters)
-local function playVfx(root: Instance)
-	for _, emitter in root:GetDescendants() do
-		if emitter:IsA("ParticleEmitter") then
-			local count = emitter:FindFirstChild("EmitCount")
-			local delay = emitter:FindFirstChild("EmitDelay")
-			task.delay(delay and delay.Value or 0, function()
-				emitter:Emit(count and count.Value or 10)
-			end)
-		end
-	end
-end
+-- efeito = o Part raiz importado do .rbxmx (ou um clone dele)
+local efeito = workspace.MeuEfeito
+require(efeito.PlayVfx)(efeito)
 \`\`\`
 
-Para efeitos só de burst, deixe \`Enabled = false\` nos emitters com \`Rate = 0\`, para eles não emitirem sozinhos ao entrar no workspace.
+Para usar em combate, clone o Part raiz, posicione-o (os Parts de forma acompanham pela solda), chame o \`PlayVfx\` e destrua o clone depois da duração total (ex.: \`game:GetService("Debris"):AddItem(clone, 2)\`).
 `;
 
 export const MOBILE_BUDGETS_DOC = `# Roblox VFX — Orçamento de Performance Mobile (vfx://roblox-mobile-budgets)

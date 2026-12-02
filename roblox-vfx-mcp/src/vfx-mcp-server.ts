@@ -2,9 +2,10 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { generateRbxmxXml, ExportableLayer } from './rbxmx-exporter.js';
+import { fileURLToPath } from 'node:url';
+import { generateRbxmx, ExportableLayer } from './rbxmx-exporter.js';
 import { SharedVfxHub } from './ws-hub.js';
 import {
   ARCHETYPES_DOC,
@@ -15,6 +16,25 @@ import {
 
 const WS_PORT = Number(process.env.VFX_WS_PORT || 8765);
 const DEFAULT_EXPORT_DIR = process.env.VFX_EXPORT_DIR || path.resolve(process.cwd(), 'exports');
+// dist/vfx-mcp-server.js -> roblox-vfx-mcp/texture-asset-ids.json
+const TEXTURE_MAP_PATH = process.env.VFX_TEXTURE_MAP
+  || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'texture-asset-ids.json');
+
+/** Lê o mapa textureId -> rbxassetid. Arquivo ausente = mapa vazio; JSON inválido vira aviso. */
+async function loadTextureAssetMap(): Promise<{ path: string; map: Record<string, string>; error?: string }> {
+  try {
+    const parsed = JSON.parse(await readFile(TEXTURE_MAP_PATH, 'utf-8'));
+    const map: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed ?? {})) {
+      if (!key.startsWith('$') && typeof value === 'string') map[key] = value;
+    }
+    return { path: TEXTURE_MAP_PATH, map };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT') return { path: TEXTURE_MAP_PATH, map: {} };
+    return { path: TEXTURE_MAP_PATH, map: {}, error: (err as Error).message };
+  }
+}
 
 let lastKnownState: ExportableLayer[] = [];
 let lastAnnotations: unknown[] = [];
@@ -340,22 +360,47 @@ server.tool(
 
 server.tool(
   'export_rbxmx_file',
-  'Valida e salva um arquivo .rbxmx nativo do Roblox pronto para arrastar no Studio.',
+  'Valida e salva um arquivo .rbxmx nativo do Roblox pronto para arrastar no Studio. Inclui o ModuleScript PlayVfx para disparar os bursts, Parts dimensionados para camadas com forma e troca texturas lib:/custom: por rbxassetid usando texture-asset-ids.json (ou textureAssetIds).',
   {
     effectName: z.string().min(1).max(60),
     outputDir: z.string().optional(),
+    textureAssetIds: z
+      .record(z.string(), z.string())
+      .optional()
+      .describe('Mapa extra textureId -> rbxassetid (ex.: {"lib:kenney_smoke_04": "rbxassetid://123"}). Tem prioridade sobre texture-asset-ids.json.'),
   },
-  async ({ effectName, outputDir }) => {
+  async ({ effectName, outputDir, textureAssetIds }) => {
     try {
       const safeName = effectName.replace(/[^a-zA-Z0-9_-]/g, '_') || 'VFX_Export';
       const targetDir = outputDir ? path.resolve(outputDir) : DEFAULT_EXPORT_DIR;
       const filePath = path.join(targetDir, `${safeName}.rbxmx`);
 
-      const xml = generateRbxmxXml(safeName, lastKnownState);
+      const fileMap = await loadTextureAssetMap();
+      const result = generateRbxmx(safeName, lastKnownState, {
+        textureAssetIds: { ...fileMap.map, ...(textureAssetIds ?? {}) },
+      });
       await mkdir(targetDir, { recursive: true });
-      await writeFile(filePath, xml, 'utf-8');
+      await writeFile(filePath, result.xml, 'utf-8');
 
-      return { content: [{ type: 'text', text: `Arquivo .rbxmx salvo com sucesso em: ${filePath}` }] };
+      const lines = [
+        `Arquivo .rbxmx salvo com sucesso em: ${filePath}`,
+        `Emitters: ${result.emitterCount}. No Studio, dispare com: local efeito = workspace.${safeName}; require(efeito.PlayVfx)(efeito)`,
+      ];
+      if (result.shapedLayers.length > 0) {
+        lines.push(`Camadas com forma em Part próprio (lado = 2 × shapeRadius, soldado ao raiz): ${result.shapedLayers.join(', ')}.`);
+      }
+      if (fileMap.error) {
+        lines.push(`Aviso: não foi possível ler ${fileMap.path}: ${fileMap.error}`);
+      }
+      if (result.textureFallbacks.length > 0) {
+        lines.push(
+          `ATENÇÃO: ${result.textureFallbacks.length} camada(s) sem asset do Roblox usaram textura genérica:`,
+          ...result.textureFallbacks.map((f) => `  - ${f.layer}: ${f.requested} -> ${f.usedTexture}`),
+          `Envie os PNGs ao Roblox e adicione os IDs em ${fileMap.path} (ou passe textureAssetIds) para exportar com as texturas certas.`
+        );
+      }
+
+      return { content: [{ type: 'text', text: lines.join('\n') }] };
     } catch (err) {
       return { isError: true, content: [{ type: 'text', text: `Erro ao exportar .rbxmx: ${(err as Error).message}` }] };
     }

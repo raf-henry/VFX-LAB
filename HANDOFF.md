@@ -6,6 +6,7 @@ A entrada mais nova fica no topo. Mantenha cada entrada curta; o detalhe fica no
 ## Pendências abertas
 
 - [ ] Testar `get_vfx_preview` e `compare_vfx_snapshot` com a captura determinística (só `get_vfx_sequence` foi verificada). *(Claude, 2026-12-02)*
+- [ ] Importar um `.rbxmx` novo no Roblox Studio e conferir: os Parts `_Shape` seguem o raiz pela `Weld`; o `PlayVfx` dispara os bursts; a orientação do `disc`/`cylinder` bate com o lab. *(Claude, 2026-12-02)*
 
 Ao resolver uma pendência, marque `[x]` e cite o commit.
 
@@ -22,6 +23,17 @@ Ao resolver uma pendência, marque `[x]` e cite o commit.
 ```
 
 ---
+
+### 2026-12-02 · [claude] · Exportador .rbxmx: formas, variação, texturas e PlayVfx
+- **O quê:** fecha as 4 limitações do export listadas na entrada anterior.
+  1. **Variação:** `Speed` (0,8–1,2×) e `Lifetime` (0,85–1,15×) saem com as mesmas faixas aleatórias do `spawn()` do simulador.
+  2. **Formas:** camadas com `shape` ≠ point vão para um Part `<Nome>_Shape` (invisível, sem massa, lado = 2 × shapeRadius) soldado ao raiz com `Weld`.
+  3. **Texturas:** `lib:`, `custom:` e `preset:` são trocados por rbxassetid usando `roblox-vfx-mcp/texture-asset-ids.json` ou o novo parâmetro `textureAssetIds`; a resposta do export lista as camadas que caíram em textura genérica.
+  4. **Disparo:** o `.rbxmx` traz o ModuleScript `PlayVfx` (`require(efeito.PlayVfx)(efeito)`); emitters só de burst saem com `Enabled = false`.
+  O `design-rules` foi atualizado para descrever o novo export.
+- **Arquivos:** `roblox-vfx-mcp/src/rbxmx-exporter.ts` (novo `generateRbxmx` com relatório; `generateRbxmxXml` mantido), `roblox-vfx-mcp/src/vfx-mcp-server.ts` (`export_rbxmx_file` + `loadTextureAssetMap`, env `VFX_TEXTURE_MAP`), `roblox-vfx-mcp/texture-asset-ids.json` (novo), `roblox-vfx-mcp/src/vfx-knowledge.ts`.
+- **Contratos:** `export_rbxmx_file` ganhou o parâmetro opcional `textureAssetIds` e uma resposta mais longa (primeira linha igual à antiga). A estrutura do `.rbxmx` mudou: ModuleScript no raiz e Parts `_Shape` ao lado do Attachment.
+- **Testado:** `npm run build`; `smoke-check.mjs` passou; teste direto do exportador (variação, Parts e tamanhos, Welds, `Enabled`, textura mapeada, sem mapa e rbxassetid direto) com XML validado por parser; export real pela MCP do efeito do lab. **Não testado:** importação no Roblox Studio (ver pendências).
 
 ### 2026-12-02 · [claude] · Resources design-rules e mobile-budgets reescritos
 - **O quê:** `vfx://design-rules` e `vfx://roblox-mobile-budgets` foram reescritos para guiar uma IA do briefing até a exportação. Incluem o fluxo de ferramentas, a tabela de como cada parâmetro vira propriedade do ParticleEmitter no `.rbxmx`, os limites do schema, o timing em 4 fases, curvas de tamanho e transparência, a fórmula de alcance (speed/drag), paletas por elemento, as regras de nome que o `retheme_palette` usa, os erros comuns com correções, um checklist de exportação com script Luau de disparo, e o orçamento mobile por tipo de efeito, com exatamente os mesmos limites do `auditVfxLayers`. `vfx://archetypes` não mudou.
