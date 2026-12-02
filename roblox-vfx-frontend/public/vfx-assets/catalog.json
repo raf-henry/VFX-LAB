@@ -1,0 +1,1954 @@
+{
+  "version": 1,
+  "count": 137,
+  "assets": [
+    {
+      "id": "kenney_circle_01",
+      "name": "Kenney circle_01",
+      "pack": "kenney",
+      "category": "rings",
+      "tags": [
+        "kenney",
+        "rings",
+        "radial"
+      ],
+      "url": "/vfx-assets/kenney/circle_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_circle_02",
+      "name": "Kenney circle_02",
+      "pack": "kenney",
+      "category": "rings",
+      "tags": [
+        "kenney",
+        "rings",
+        "radial"
+      ],
+      "url": "/vfx-assets/kenney/circle_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_circle_04",
+      "name": "Kenney circle_04",
+      "pack": "kenney",
+      "category": "rings",
+      "tags": [
+        "kenney",
+        "rings",
+        "radial"
+      ],
+      "url": "/vfx-assets/kenney/circle_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_circle_05",
+      "name": "Kenney circle_05",
+      "pack": "kenney",
+      "category": "rings",
+      "tags": [
+        "kenney",
+        "rings",
+        "radial"
+      ],
+      "url": "/vfx-assets/kenney/circle_05.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_dirt_01",
+      "name": "Kenney dirt_01",
+      "pack": "kenney",
+      "category": "smoke",
+      "tags": [
+        "kenney",
+        "smoke"
+      ],
+      "url": "/vfx-assets/kenney/dirt_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_dirt_02",
+      "name": "Kenney dirt_02",
+      "pack": "kenney",
+      "category": "smoke",
+      "tags": [
+        "kenney",
+        "smoke"
+      ],
+      "url": "/vfx-assets/kenney/dirt_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_fire_01",
+      "name": "Kenney fire_01",
+      "pack": "kenney",
+      "category": "elements",
+      "tags": [
+        "kenney",
+        "elements"
+      ],
+      "url": "/vfx-assets/kenney/fire_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_fire_02",
+      "name": "Kenney fire_02",
+      "pack": "kenney",
+      "category": "elements",
+      "tags": [
+        "kenney",
+        "elements"
+      ],
+      "url": "/vfx-assets/kenney/fire_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_flame_01",
+      "name": "Kenney flame_01",
+      "pack": "kenney",
+      "category": "elements",
+      "tags": [
+        "kenney",
+        "elements"
+      ],
+      "url": "/vfx-assets/kenney/flame_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_flame_02",
+      "name": "Kenney flame_02",
+      "pack": "kenney",
+      "category": "elements",
+      "tags": [
+        "kenney",
+        "elements"
+      ],
+      "url": "/vfx-assets/kenney/flame_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_flame_04",
+      "name": "Kenney flame_04",
+      "pack": "kenney",
+      "category": "elements",
+      "tags": [
+        "kenney",
+        "elements"
+      ],
+      "url": "/vfx-assets/kenney/flame_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_flare_01",
+      "name": "Kenney flare_01",
+      "pack": "kenney",
+      "category": "flares",
+      "tags": [
+        "kenney",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/kenney/flare_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_light_01",
+      "name": "Kenney light_01",
+      "pack": "kenney",
+      "category": "flares",
+      "tags": [
+        "kenney",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/kenney/light_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_light_02",
+      "name": "Kenney light_02",
+      "pack": "kenney",
+      "category": "flares",
+      "tags": [
+        "kenney",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/kenney/light_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_light_03",
+      "name": "Kenney light_03",
+      "pack": "kenney",
+      "category": "flares",
+      "tags": [
+        "kenney",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/kenney/light_03.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_magic_01",
+      "name": "Kenney magic_01",
+      "pack": "kenney",
+      "category": "sigils",
+      "tags": [
+        "kenney",
+        "sigils"
+      ],
+      "url": "/vfx-assets/kenney/magic_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_magic_03",
+      "name": "Kenney magic_03",
+      "pack": "kenney",
+      "category": "sigils",
+      "tags": [
+        "kenney",
+        "sigils"
+      ],
+      "url": "/vfx-assets/kenney/magic_03.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_magic_05",
+      "name": "Kenney magic_05",
+      "pack": "kenney",
+      "category": "sigils",
+      "tags": [
+        "kenney",
+        "sigils"
+      ],
+      "url": "/vfx-assets/kenney/magic_05.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_muzzle_01",
+      "name": "Kenney muzzle_01",
+      "pack": "kenney",
+      "category": "impacts",
+      "tags": [
+        "kenney",
+        "impacts"
+      ],
+      "url": "/vfx-assets/kenney/muzzle_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_muzzle_04",
+      "name": "Kenney muzzle_04",
+      "pack": "kenney",
+      "category": "impacts",
+      "tags": [
+        "kenney",
+        "impacts"
+      ],
+      "url": "/vfx-assets/kenney/muzzle_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_scorch_01",
+      "name": "Kenney scorch_01",
+      "pack": "kenney",
+      "category": "cracks",
+      "tags": [
+        "kenney",
+        "cracks"
+      ],
+      "url": "/vfx-assets/kenney/scorch_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_scorch_03",
+      "name": "Kenney scorch_03",
+      "pack": "kenney",
+      "category": "cracks",
+      "tags": [
+        "kenney",
+        "cracks"
+      ],
+      "url": "/vfx-assets/kenney/scorch_03.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_scratch_01",
+      "name": "Kenney scratch_01",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/scratch_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_slash_01",
+      "name": "Kenney slash_01",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/slash_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_slash_02",
+      "name": "Kenney slash_02",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/slash_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_slash_03",
+      "name": "Kenney slash_03",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/slash_03.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_smoke_01",
+      "name": "Kenney smoke_01",
+      "pack": "kenney",
+      "category": "smoke",
+      "tags": [
+        "kenney",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/kenney/smoke_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_smoke_04",
+      "name": "Kenney smoke_04",
+      "pack": "kenney",
+      "category": "smoke",
+      "tags": [
+        "kenney",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/kenney/smoke_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_smoke_07",
+      "name": "Kenney smoke_07",
+      "pack": "kenney",
+      "category": "smoke",
+      "tags": [
+        "kenney",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/kenney/smoke_07.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_spark_01",
+      "name": "Kenney spark_01",
+      "pack": "kenney",
+      "category": "specks",
+      "tags": [
+        "kenney",
+        "specks",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/kenney/spark_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_spark_04",
+      "name": "Kenney spark_04",
+      "pack": "kenney",
+      "category": "specks",
+      "tags": [
+        "kenney",
+        "specks",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/kenney/spark_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_spark_06",
+      "name": "Kenney spark_06",
+      "pack": "kenney",
+      "category": "specks",
+      "tags": [
+        "kenney",
+        "specks",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/kenney/spark_06.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_star_01",
+      "name": "Kenney star_01",
+      "pack": "kenney",
+      "category": "stars",
+      "tags": [
+        "kenney",
+        "stars"
+      ],
+      "url": "/vfx-assets/kenney/star_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_star_04",
+      "name": "Kenney star_04",
+      "pack": "kenney",
+      "category": "stars",
+      "tags": [
+        "kenney",
+        "stars"
+      ],
+      "url": "/vfx-assets/kenney/star_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_star_07",
+      "name": "Kenney star_07",
+      "pack": "kenney",
+      "category": "stars",
+      "tags": [
+        "kenney",
+        "stars"
+      ],
+      "url": "/vfx-assets/kenney/star_07.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_trace_01",
+      "name": "Kenney trace_01",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/trace_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_trace_05",
+      "name": "Kenney trace_05",
+      "pack": "kenney",
+      "category": "slashes",
+      "tags": [
+        "kenney",
+        "slashes"
+      ],
+      "url": "/vfx-assets/kenney/trace_05.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_twirl_01",
+      "name": "Kenney twirl_01",
+      "pack": "kenney",
+      "category": "swirls",
+      "tags": [
+        "kenney",
+        "swirls"
+      ],
+      "url": "/vfx-assets/kenney/twirl_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "kenney_twirl_02",
+      "name": "Kenney twirl_02",
+      "pack": "kenney",
+      "category": "swirls",
+      "tags": [
+        "kenney",
+        "swirls"
+      ],
+      "url": "/vfx-assets/kenney/twirl_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_crack_cel_00",
+      "name": "cracks: crack_cel_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/crack_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_crack_glow_00",
+      "name": "cracks: crack_glow_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/crack_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_crack_ink_00",
+      "name": "cracks: crack_ink_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/crack_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_fissure_cel_00",
+      "name": "cracks: fissure_cel_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/fissure_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_fissure_glow_00",
+      "name": "cracks: fissure_glow_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/fissure_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_fissure_ink_00",
+      "name": "cracks: fissure_ink_00",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/fissure_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_cracks_crack_cel_01",
+      "name": "cracks: crack_cel_01",
+      "pack": "syphodev",
+      "category": "cracks",
+      "tags": [
+        "syphodev",
+        "cracks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/cracks/crack_cel_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_bolt_cel_00",
+      "name": "elements: bolt_cel_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "anime",
+        "cel",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/elements/bolt_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_bolt_glow_00",
+      "name": "elements: bolt_glow_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "glow",
+        "soft",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/elements/bolt_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_bolt_ink_00",
+      "name": "elements: bolt_ink_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "ink",
+        "stylized",
+        "dark",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/elements/bolt_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_bubbles_cel_00",
+      "name": "elements: bubbles_cel_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/elements/bubbles_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_bubbles_glow_00",
+      "name": "elements: bubbles_glow_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/elements/bubbles_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_droplet_cel_00",
+      "name": "elements: droplet_cel_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/elements/droplet_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_elements_droplet_glow_00",
+      "name": "elements: droplet_glow_00",
+      "pack": "syphodev",
+      "category": "elements",
+      "tags": [
+        "syphodev",
+        "elements",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/elements/droplet_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_anamorphic_glow_00",
+      "name": "flares: anamorphic_glow_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/flares/anamorphic_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_anamorphic_soft_00",
+      "name": "flares: anamorphic_soft_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/flares/anamorphic_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_bokeh_cel_00",
+      "name": "flares: bokeh_cel_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/flares/bokeh_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_bokeh_glow_00",
+      "name": "flares: bokeh_glow_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/flares/bokeh_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_bokeh_soft_00",
+      "name": "flares: bokeh_soft_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/flares/bokeh_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_flare_glow_00",
+      "name": "flares: flare_glow_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/flares/flare_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_flares_flare_soft_00",
+      "name": "flares: flare_soft_00",
+      "pack": "syphodev",
+      "category": "flares",
+      "tags": [
+        "syphodev",
+        "flares",
+        "glow",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/flares/flare_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_comic_burst_cel_00",
+      "name": "impacts: comic_burst_cel_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/comic_burst_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_comic_burst_glow_00",
+      "name": "impacts: comic_burst_glow_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/comic_burst_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_comic_burst_ink_00",
+      "name": "impacts: comic_burst_ink_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/comic_burst_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_hit_cross_cel_00",
+      "name": "impacts: hit_cross_cel_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/hit_cross_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_hit_cross_glow_00",
+      "name": "impacts: hit_cross_glow_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/hit_cross_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_speed_lines_cel_00",
+      "name": "impacts: speed_lines_cel_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/speed_lines_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_impacts_speed_lines_glow_00",
+      "name": "impacts: speed_lines_glow_00",
+      "pack": "syphodev",
+      "category": "impacts",
+      "tags": [
+        "syphodev",
+        "impacts",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/impacts/speed_lines_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_gradient_soft_00",
+      "name": "masks: gradient_soft_00",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/gradient_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_noise_mask_soft_00",
+      "name": "masks: noise_mask_soft_00",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/noise_mask_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_gradient_soft_01",
+      "name": "masks: gradient_soft_01",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/gradient_soft_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_noise_mask_soft_01",
+      "name": "masks: noise_mask_soft_01",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/noise_mask_soft_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_gradient_soft_02",
+      "name": "masks: gradient_soft_02",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/gradient_soft_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_noise_mask_soft_02",
+      "name": "masks: noise_mask_soft_02",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/noise_mask_soft_02.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_masks_gradient_soft_04",
+      "name": "masks: gradient_soft_04",
+      "pack": "syphodev",
+      "category": "masks",
+      "tags": [
+        "syphodev",
+        "masks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/masks/gradient_soft_04.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_cel_00",
+      "name": "rings: ring_cel_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "anime",
+        "cel",
+        "sharp",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_dashed_cel_00",
+      "name": "rings: ring_dashed_cel_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "anime",
+        "cel",
+        "sharp",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_dashed_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_dashed_glow_00",
+      "name": "rings: ring_dashed_glow_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "glow",
+        "soft",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_dashed_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_glow_00",
+      "name": "rings: ring_glow_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "glow",
+        "soft",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_ink_00",
+      "name": "rings: ring_ink_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "ink",
+        "stylized",
+        "dark",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_soft_00",
+      "name": "rings: ring_soft_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "soft",
+        "organic",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_rings_ring_spiked_cel_00",
+      "name": "rings: ring_spiked_cel_00",
+      "pack": "syphodev",
+      "category": "rings",
+      "tags": [
+        "syphodev",
+        "rings",
+        "anime",
+        "cel",
+        "sharp",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/rings/ring_spiked_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_chevron_cel_00",
+      "name": "shapes: chevron_cel_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/chevron_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_chevron_glow_00",
+      "name": "shapes: chevron_glow_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/chevron_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_chevron_ink_00",
+      "name": "shapes: chevron_ink_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/chevron_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_feather_cel_00",
+      "name": "shapes: feather_cel_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/feather_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_feather_ink_00",
+      "name": "shapes: feather_ink_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/feather_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_feather_soft_00",
+      "name": "shapes: feather_soft_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/feather_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shapes_heart_cel_00",
+      "name": "shapes: heart_cel_00",
+      "pack": "syphodev",
+      "category": "shapes",
+      "tags": [
+        "syphodev",
+        "shapes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/shapes/heart_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_glass_cel_00",
+      "name": "shards: glass_cel_00",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/shards/glass_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_glass_glow_00",
+      "name": "shards: glass_glow_00",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/shards/glass_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_shard_cel_00",
+      "name": "shards: shard_cel_00",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "anime",
+        "cel",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/shards/shard_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_shard_glow_00",
+      "name": "shards: shard_glow_00",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "glow",
+        "soft",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/shards/shard_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_shard_ink_00",
+      "name": "shards: shard_ink_00",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "ink",
+        "stylized",
+        "dark",
+        "sharp",
+        "directional"
+      ],
+      "url": "/vfx-assets/syphodev/shards/shard_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_glass_cel_01",
+      "name": "shards: glass_cel_01",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/shards/glass_cel_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_shards_glass_glow_01",
+      "name": "shards: glass_glow_01",
+      "pack": "syphodev",
+      "category": "shards",
+      "tags": [
+        "syphodev",
+        "shards",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/shards/glass_glow_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_hex_grid_cel_00",
+      "name": "sigils: hex_grid_cel_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/hex_grid_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_hex_grid_glow_00",
+      "name": "sigils: hex_grid_glow_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/hex_grid_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_rune_cel_00",
+      "name": "sigils: rune_cel_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/rune_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_rune_glow_00",
+      "name": "sigils: rune_glow_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/rune_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_rune_ink_00",
+      "name": "sigils: rune_ink_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/rune_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_sigil_cel_00",
+      "name": "sigils: sigil_cel_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/sigil_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_sigils_sigil_glow_00",
+      "name": "sigils: sigil_glow_00",
+      "pack": "syphodev",
+      "category": "sigils",
+      "tags": [
+        "syphodev",
+        "sigils",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/sigils/sigil_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_claw_cel_00",
+      "name": "slashes: claw_cel_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/claw_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_claw_glow_00",
+      "name": "slashes: claw_glow_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/claw_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_claw_ink_00",
+      "name": "slashes: claw_ink_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/claw_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_slash_cel_00",
+      "name": "slashes: slash_cel_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/slash_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_slash_cross_cel_00",
+      "name": "slashes: slash_cross_cel_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/slash_cross_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_slash_cross_glow_00",
+      "name": "slashes: slash_cross_glow_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/slash_cross_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_slashes_slash_cross_ink_00",
+      "name": "slashes: slash_cross_ink_00",
+      "pack": "syphodev",
+      "category": "slashes",
+      "tags": [
+        "syphodev",
+        "slashes",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/slashes/slash_cross_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_cloud_cel_00",
+      "name": "smoke: cloud_cel_00",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "anime",
+        "cel",
+        "sharp",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/cloud_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_cloud_soft_00",
+      "name": "smoke: cloud_soft_00",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/cloud_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_smoke_puff_cel_00",
+      "name": "smoke: smoke_puff_cel_00",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "anime",
+        "cel",
+        "sharp",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/smoke_puff_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_smoke_puff_ink_00",
+      "name": "smoke: smoke_puff_ink_00",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "ink",
+        "stylized",
+        "dark",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/smoke_puff_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_smoke_puff_soft_00",
+      "name": "smoke: smoke_puff_soft_00",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/smoke_puff_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_cloud_cel_01",
+      "name": "smoke: cloud_cel_01",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "anime",
+        "cel",
+        "sharp",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/cloud_cel_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_smoke_cloud_soft_01",
+      "name": "smoke: cloud_soft_01",
+      "pack": "syphodev",
+      "category": "smoke",
+      "tags": [
+        "syphodev",
+        "smoke",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/smoke/cloud_soft_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_dot_cel_00",
+      "name": "specks: dot_cel_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/specks/dot_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_dot_glow_00",
+      "name": "specks: dot_glow_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/specks/dot_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_dot_soft_00",
+      "name": "specks: dot_soft_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/specks/dot_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_ember_cel_00",
+      "name": "specks: ember_cel_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/specks/ember_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_ember_glow_00",
+      "name": "specks: ember_glow_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/specks/ember_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_ember_soft_00",
+      "name": "specks: ember_soft_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/specks/ember_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_specks_speck_cluster_cel_00",
+      "name": "specks: speck_cluster_cel_00",
+      "pack": "syphodev",
+      "category": "specks",
+      "tags": [
+        "syphodev",
+        "specks",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/specks/speck_cluster_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_cel_00",
+      "name": "stars: star_cel_00",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_glow_00",
+      "name": "stars: star_glow_00",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_ink_00",
+      "name": "stars: star_ink_00",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_soft_00",
+      "name": "stars: star_soft_00",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "soft",
+        "organic"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_cel_01",
+      "name": "stars: star_cel_01",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "anime",
+        "cel",
+        "sharp"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_cel_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_glow_01",
+      "name": "stars: star_glow_01",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "glow",
+        "soft"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_glow_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_stars_star_ink_01",
+      "name": "stars: star_ink_01",
+      "pack": "syphodev",
+      "category": "stars",
+      "tags": [
+        "syphodev",
+        "stars",
+        "ink",
+        "stylized",
+        "dark"
+      ],
+      "url": "/vfx-assets/syphodev/stars/star_ink_01.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_swirl_cel_00",
+      "name": "swirls: swirl_cel_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "anime",
+        "cel",
+        "sharp",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/swirl_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_swirl_glow_00",
+      "name": "swirls: swirl_glow_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "glow",
+        "soft",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/swirl_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_swirl_ink_00",
+      "name": "swirls: swirl_ink_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "ink",
+        "stylized",
+        "dark",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/swirl_ink_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_swirl_soft_00",
+      "name": "swirls: swirl_soft_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "soft",
+        "organic",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/swirl_soft_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_vortex_cel_00",
+      "name": "swirls: vortex_cel_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "anime",
+        "cel",
+        "sharp",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/vortex_cel_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_vortex_glow_00",
+      "name": "swirls: vortex_glow_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "glow",
+        "soft",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/vortex_glow_00.png",
+      "robloxAssetId": ""
+    },
+    {
+      "id": "sypho_swirls_vortex_ink_00",
+      "name": "swirls: vortex_ink_00",
+      "pack": "syphodev",
+      "category": "swirls",
+      "tags": [
+        "syphodev",
+        "swirls",
+        "ink",
+        "stylized",
+        "dark",
+        "radial"
+      ],
+      "url": "/vfx-assets/syphodev/swirls/vortex_ink_00.png",
+      "robloxAssetId": ""
+    }
+  ]
+}

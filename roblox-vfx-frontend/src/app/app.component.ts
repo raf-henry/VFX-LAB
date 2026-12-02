@@ -1,8 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Viewport3dComponent } from './features/viewport-3d/viewport-3d.component';
 import { VfxStateService } from './core/state/vfx-state.service';
+import { VfxAssetLibraryService } from './core/state/vfx-asset-library.service';
+import { Curve3Point, EmissionShape, TexturePreset } from './core/models/emitter-layer.model';
 import { generateLuauScript } from './core/exporters/luau-exporter';
 import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
 
@@ -52,6 +54,11 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
               [ngClass]="state.activeLayerId() === layer.id ? 'bg-sky-950/60 border-sky-500' : 'bg-slate-900/60 border-slate-800'">
               <span class="truncate" [class.opacity-45]="!layer.visible">{{ layer.name }}</span>
               <div class="flex items-center gap-1 shrink-0">
+                <button (click)="$event.stopPropagation(); state.duplicateLayer(layer.id)"
+                  class="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300"
+                  title="Duplicar camada">
+                  Dup
+                </button>
                 <button (click)="$event.stopPropagation(); state.toggleLayerVisibility(layer.id)"
                   class="px-1.5 py-0.5 text-[10px] rounded border"
                   [ngClass]="layer.visible ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'">
@@ -75,7 +82,89 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-500" />
             </label>
 
-            <div class="grid grid-cols-2 gap-2">
+            <!-- Textura & Biblioteca Kenney + SyphoDev -->
+            <div class="flex flex-col gap-1.5 border-t border-slate-800 pt-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400">Biblioteca de Assets ({{ library.assets().length }})</span>
+                <button (click)="showLibraryPicker.set(!showLibraryPicker())"
+                  class="px-2 py-0.5 text-[10px] rounded bg-sky-900/70 hover:bg-sky-800 border border-sky-600 text-sky-200">
+                  {{ showLibraryPicker() ? 'Fechar Galeria' : 'Abrir Galeria' }}
+                </button>
+              </div>
+
+              @if (showLibraryPicker()) {
+                <div class="bg-slate-950/90 border border-slate-800 rounded p-2 flex flex-col gap-1.5">
+                  <div class="flex gap-1">
+                    <input type="text" placeholder="Buscar asset..." [ngModel]="libSearch()" (ngModelChange)="libSearch.set($event)"
+                      class="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200" />
+                    <select [ngModel]="libCategory()" (ngModelChange)="libCategory.set($event)"
+                      class="px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">
+                      @for (cat of library.categories(); track cat) {
+                        <option [value]="cat">{{ cat }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 max-h-44 overflow-y-auto pr-0.5">
+                    @for (asset of filteredAssets(); track asset.id) {
+                      <button (click)="state.updateActiveLayer({ textureId: 'lib:' + asset.id })"
+                        [title]="asset.name + ' (' + asset.pack + ')'"
+                        class="flex flex-col items-center p-1 rounded border transition-colors"
+                        [ngClass]="layer.textureId === 'lib:' + asset.id ? 'bg-sky-950 border-sky-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'">
+                        <img [src]="asset.url" [alt]="asset.name" class="w-10 h-10 object-contain" loading="lazy" />
+                        <span class="text-[9px] text-slate-400 truncate w-full text-center">{{ asset.id.replace('kenney_', '').replace('sypho_', '') }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+
+              <div class="grid grid-cols-3 gap-1">
+                @for (tex of texturePresets; track tex.id) {
+                  <button (click)="state.updateActiveLayer({ texturePreset: tex.id, textureId: '' })"
+                    class="py-1 rounded border text-[11px]"
+                    [ngClass]="!layer.textureId && layer.texturePreset === tex.id ? 'bg-sky-600 border-sky-400 text-white font-semibold' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'">
+                    {{ tex.label }}
+                  </button>
+                }
+              </div>
+
+              <input type="text" placeholder="lib:<id> ou rbxassetid://..." [ngModel]="layer.textureId"
+                (ngModelChange)="state.updateActiveLayer({ textureId: $event })"
+                class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+
+              @if (library.getByTextureId(layer.textureId); as selectedAsset) {
+                <label class="flex flex-col gap-0.5 bg-slate-900/70 border border-slate-800 rounded p-1.5">
+                  <span class="text-[10px] text-sky-300">Roblox AssetId p/ {{ selectedAsset.id }} (exportação):</span>
+                  <input type="text" placeholder="rbxassetid://123456789" [ngModel]="selectedAsset.robloxAssetId"
+                    (ngModelChange)="library.setRobloxAssetId(selectedAsset.id, $event)"
+                    class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] text-slate-100" />
+                </label>
+              }
+            </div>
+
+            <!-- Emissão & Forma -->
+            <div class="flex flex-col gap-1.5 border-t border-slate-800 pt-2">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400">Forma de Emissão</span>
+              <div class="grid grid-cols-5 gap-1">
+                @for (sh of emissionShapes; track sh.id) {
+                  <button (click)="state.updateActiveLayer({ shape: sh.id })"
+                    class="py-1 rounded border text-[10px]"
+                    [ngClass]="layer.shape === sh.id ? 'bg-indigo-600 border-indigo-400 text-white font-semibold' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'">
+                    {{ sh.label }}
+                  </button>
+                }
+              </div>
+              @if (layer.shape !== 'point') {
+                <label class="flex flex-col gap-1">
+                  <span>Raio da Forma: {{ layer.shapeRadius }} studs</span>
+                  <input type="range" min="0.2" max="8" step="0.1" [ngModel]="layer.shapeRadius"
+                    (ngModelChange)="state.updateActiveLayer({ shapeRadius: +$event })" />
+                </label>
+              }
+            </div>
+
+            <!-- Física -->
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
               <label class="flex flex-col gap-1">
                 <span>Rate: {{ layer.rate }}</span>
                 <input type="range" min="0" max="200" [ngModel]="layer.rate" (ngModelChange)="state.updateActiveLayer({ rate: +$event })" />
@@ -84,9 +173,10 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 <span>Burst: {{ layer.burst }}</span>
                 <input type="range" min="1" max="120" [ngModel]="layer.burst" (ngModelChange)="state.updateActiveLayer({ burst: +$event })" />
               </label>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1 col-span-2">
+                <span>EmitDelay (Fase do Burst): {{ layer.emitDelay }}s</span>
+                <input type="range" min="0" max="3" step="0.02" [ngModel]="layer.emitDelay" (ngModelChange)="state.updateActiveLayer({ emitDelay: +$event })" />
+              </label>
               <label class="flex flex-col gap-1">
                 <span>Speed: {{ layer.speed }}</span>
                 <input type="range" min="0" max="80" [ngModel]="layer.speed" (ngModelChange)="state.updateActiveLayer({ speed: +$event })" />
@@ -95,9 +185,6 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 <span>Spread: {{ layer.spreadAngle }}°</span>
                 <input type="range" min="0" max="180" [ngModel]="layer.spreadAngle" (ngModelChange)="state.updateActiveLayer({ spreadAngle: +$event })" />
               </label>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
               <label class="flex flex-col gap-1">
                 <span>Drag: {{ layer.drag }}</span>
                 <input type="range" min="0" max="12" step="0.1" [ngModel]="layer.drag" (ngModelChange)="state.updateActiveLayer({ drag: +$event })" />
@@ -106,9 +193,6 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 <span>Accel Y: {{ layer.accelY }}</span>
                 <input type="range" min="-50" max="50" [ngModel]="layer.accelY" (ngModelChange)="state.updateActiveLayer({ accelY: +$event })" />
               </label>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
               <label class="flex flex-col gap-1">
                 <span>Lifetime: {{ layer.lifetime }}s</span>
                 <input type="range" min="0.15" max="5" step="0.05" [ngModel]="layer.lifetime" (ngModelChange)="state.updateActiveLayer({ lifetime: +$event })" />
@@ -117,30 +201,73 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
                 <span>Squash: {{ layer.squash }}</span>
                 <input type="range" min="-1.5" max="2.5" step="0.05" [ngModel]="layer.squash" (ngModelChange)="state.updateActiveLayer({ squash: +$event })" />
               </label>
+              <label class="flex flex-col gap-1">
+                <span>Rotation: 0..{{ layer.rotation }}°</span>
+                <input type="range" min="0" max="360" step="5" [ngModel]="layer.rotation" (ngModelChange)="state.updateActiveLayer({ rotation: +$event })" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span>RotSpeed: {{ layer.rotSpeed }}°/s</span>
+                <input type="range" min="-360" max="360" step="5" [ngModel]="layer.rotSpeed" (ngModelChange)="state.updateActiveLayer({ rotSpeed: +$event })" />
+              </label>
             </div>
 
+            <!-- Curva de Tamanho -->
             <div class="border-t border-slate-800 pt-2 flex flex-col gap-1.5">
-              <span class="text-[11px] uppercase tracking-wider text-slate-400">Tamanho (SizeSequence)</span>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400">SizeSequence</span>
+                <span class="text-[10px] font-mono text-sky-400">{{ layer.size.start }} → {{ layer.size.mid }} → {{ layer.size.end }}</span>
+              </div>
+              <svg viewBox="0 0 100 32" class="w-full h-9 rounded bg-slate-950/90 border border-slate-800">
+                <polyline fill="none" stroke="#38bdf8" stroke-width="2" [attr.points]="curvePoints(layer.size, 8, false)" />
+              </svg>
               <div class="grid grid-cols-3 gap-2">
-                <label class="flex flex-col gap-1">
-                  <span>Início: {{ layer.size.start }}</span>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Início</span>
                   <input type="range" min="0" max="8" step="0.1" [ngModel]="layer.size.start"
                     (ngModelChange)="state.updateActiveLayer({ size: { start: +$event, mid: layer.size.mid, end: layer.size.end } })" />
                 </label>
-                <label class="flex flex-col gap-1">
-                  <span>Meio: {{ layer.size.mid }}</span>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Meio</span>
                   <input type="range" min="0" max="8" step="0.1" [ngModel]="layer.size.mid"
                     (ngModelChange)="state.updateActiveLayer({ size: { start: layer.size.start, mid: +$event, end: layer.size.end } })" />
                 </label>
-                <label class="flex flex-col gap-1">
-                  <span>Fim: {{ layer.size.end }}</span>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Fim</span>
                   <input type="range" min="0" max="8" step="0.1" [ngModel]="layer.size.end"
                     (ngModelChange)="state.updateActiveLayer({ size: { start: layer.size.start, mid: layer.size.mid, end: +$event } })" />
                 </label>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <!-- Curva de Transparência -->
+            <div class="border-t border-slate-800 pt-2 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400">Transparency (0=Visível, 1=Invisível)</span>
+              </div>
+              <svg viewBox="0 0 100 32" class="w-full h-9 rounded bg-slate-950/90 border border-slate-800">
+                <polyline fill="none" stroke="#a855f7" stroke-width="2" [attr.points]="curvePoints(layer.transparency, 1, true)" />
+              </svg>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Início: {{ layer.transparency.start }}</span>
+                  <input type="range" min="0" max="1" step="0.05" [ngModel]="layer.transparency.start"
+                    (ngModelChange)="state.updateActiveLayer({ transparency: { start: +$event, mid: layer.transparency.mid, end: layer.transparency.end } })" />
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Meio: {{ layer.transparency.mid }}</span>
+                  <input type="range" min="0" max="1" step="0.05" [ngModel]="layer.transparency.mid"
+                    (ngModelChange)="state.updateActiveLayer({ transparency: { start: layer.transparency.start, mid: +$event, end: layer.transparency.end } })" />
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-400">Fim: {{ layer.transparency.end }}</span>
+                  <input type="range" min="0" max="1" step="0.05" [ngModel]="layer.transparency.end"
+                    (ngModelChange)="state.updateActiveLayer({ transparency: { start: layer.transparency.start, mid: layer.transparency.mid, end: +$event } })" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Cores & Flags -->
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
               <label class="flex flex-col gap-1">
                 <span>Cor Inicial</span>
                 <input type="color" [ngModel]="layer.color.start"
@@ -183,18 +310,67 @@ import { generateRbxmxXml } from './core/exporters/rbxmx-exporter';
 export class AppComponent {
   readonly copied = signal(false);
   readonly downloaded = signal(false);
+  readonly showLibraryPicker = signal(false);
+  readonly libCategory = signal('all');
+  readonly libSearch = signal('');
 
-  constructor(public readonly state: VfxStateService) {}
+  readonly filteredAssets = computed(() => {
+    const cat = this.libCategory();
+    const q = this.libSearch().trim().toLowerCase();
+    return this.library.assets().filter((a) => {
+      if (cat !== 'all' && a.category !== cat) return false;
+      if (q && !a.id.toLowerCase().includes(q) && !a.tags.some((t) => t.includes(q))) return false;
+      return true;
+    });
+  });
+
+  readonly texturePresets: { id: TexturePreset; label: string }[] = [
+    { id: 'glow', label: 'Glow' },
+    { id: 'spark', label: 'Spark' },
+    { id: 'smoke', label: 'Smoke' },
+    { id: 'ring', label: 'Ring' },
+    { id: 'star', label: 'Star' },
+    { id: 'slash', label: 'Slash' },
+  ];
+
+  readonly emissionShapes: { id: EmissionShape; label: string }[] = [
+    { id: 'point', label: 'Ponto' },
+    { id: 'sphere', label: 'Esfera' },
+    { id: 'box', label: 'Caixa' },
+    { id: 'disc', label: 'Disco' },
+    { id: 'cylinder', label: 'Cilindro' },
+  ];
+
+  constructor(
+    public readonly state: VfxStateService,
+    public readonly library: VfxAssetLibraryService
+  ) {}
+
+  curvePoints(curve: Curve3Point, maxVal: number, invertY: boolean): string {
+    const toY = (v: number) => {
+      const norm = Math.max(0, Math.min(1, v / maxVal));
+      const y = invertY ? 4 + norm * 24 : 28 - norm * 24;
+      return y.toFixed(1);
+    };
+    return `4,${toY(curve.start)} 50,${toY(curve.mid)} 96,${toY(curve.end)}`;
+  }
+
+  private resolveLayersForExport() {
+    return this.state.layers().map((l) => ({
+      ...l,
+      textureId: this.library.resolveExportTextureUrl(l.textureId, l.texturePreset),
+    }));
+  }
 
   copyLuau(): void {
-    navigator.clipboard.writeText(generateLuauScript(this.state.layers()));
+    navigator.clipboard.writeText(generateLuauScript(this.resolveLayersForExport()));
     this.copied.set(true);
     setTimeout(() => this.copied.set(false), 1500);
   }
 
   downloadRbxmx(): void {
     try {
-      const xml = generateRbxmxXml('VFX_Lab_Export', this.state.layers());
+      const xml = generateRbxmxXml('VFX_Lab_Export', this.resolveLayersForExport());
       const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

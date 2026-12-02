@@ -1,4 +1,4 @@
-import { EmitterLayer3D } from '../models/emitter-layer.model';
+import { EmitterLayer3D, TEXTURE_PRESET_ASSETS } from '../models/emitter-layer.model';
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
@@ -27,6 +27,13 @@ function hexToFloatRgb(hex: string): [string, string, string] {
   return [r, g, b];
 }
 
+const SHAPE_TOKENS: Record<string, number> = {
+  box: 0,
+  sphere: 1,
+  cylinder: 2,
+  disc: 3,
+};
+
 function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
   const safeName = escapeXml((layer.name || `Emitter_${index + 1}`).trim());
   const refEmitter = `RBX_EMITTER_${index + 1}`;
@@ -37,22 +44,33 @@ function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
 
   const rate = clamp(layer.rate, 0, 500, 20);
   const burst = Math.round(clamp(layer.burst, 1, 500, 20));
+  const emitDelay = clamp(layer.emitDelay ?? 0, 0, 10, 0);
   const speed = clamp(layer.speed, 0, 200, 10);
   const spread = clamp(layer.spreadAngle, 0, 180, 30);
   const drag = clamp(layer.drag, 0, 50, 0);
   const accelY = clamp(layer.accelY, -200, 200, 0);
   const lifetime = clamp(layer.lifetime, 0.05, 20, 1);
   const squash = clamp(layer.squash, -3, 3, 0);
+  const rotation = clamp(layer.rotation ?? 0, 0, 360, 0);
+  const rotSpeed = clamp(layer.rotSpeed ?? 0, -720, 720, 0);
 
   const s0 = clamp(layer.size?.start ?? 0.5, 0, 20, 0.5);
   const s1 = clamp(layer.size?.mid ?? 1.0, 0, 20, 1.0);
   const s2 = clamp(layer.size?.end ?? 0.0, 0, 20, 0.0);
 
+  const t0 = clamp(layer.transparency?.start ?? 0, 0, 1, 0);
+  const t1 = clamp(layer.transparency?.mid ?? 0.25, 0, 1, 0.25);
+  const t2 = clamp(layer.transparency?.end ?? 1, 0, 1, 1);
+
   const colorSeq = `0 ${r1} ${g1} ${b1} 0 1 ${r2} ${g2} ${b2} 0 `;
   const sizeSeq = `0 ${s0} 0 0.5 ${s1} 0 1 ${s2} 0 `;
   const squashSeq = `0 ${squash} 0 1 ${squash} 0 `;
-  const transparencySeq = `0 0 0 0.8 0.25 0 1 1 0 `;
+  const transparencySeq = `0 ${t0} 0 0.5 ${t1} 0 1 ${t2} 0 `;
   const orientationToken = Math.abs(squash) > 0.05 ? 2 : 0;
+  const textureUrl = escapeXml(layer.textureId?.trim() || TEXTURE_PRESET_ASSETS[layer.texturePreset ?? 'glow'].rbxAsset);
+  const shapeXml = layer.shape && layer.shape !== 'point' && SHAPE_TOKENS[layer.shape] !== undefined
+    ? `\n          <token name="Shape">${SHAPE_TOKENS[layer.shape]}</token>`
+    : '';
 
   return `      <Item class="ParticleEmitter" referent="${refEmitter}">
         <Properties>
@@ -71,6 +89,8 @@ function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
           <bool name="LockedToPart">${Boolean(layer.lockedToPart)}</bool>
           <token name="Orientation">${orientationToken}</token>
           <float name="Rate">${rate}</float>
+          <NumberRange name="RotSpeed">${rotSpeed} ${rotSpeed} </NumberRange>
+          <NumberRange name="Rotation">0 ${rotation} </NumberRange>${shapeXml}
           <NumberSequence name="Size">${sizeSeq}</NumberSequence>
           <NumberRange name="Speed">${speed} ${speed} </NumberRange>
           <Vector2 name="SpreadAngle">
@@ -78,13 +98,19 @@ function buildEmitterXml(layer: EmitterLayer3D, index: number): string {
             <Y>${spread}</Y>
           </Vector2>
           <NumberSequence name="Squash">${squashSeq}</NumberSequence>
-          <Content name="Texture"><url>rbxasset://textures/particles/sparkles_main.dds</url></Content>
+          <Content name="Texture"><url>${textureUrl}</url></Content>
           <NumberSequence name="Transparency">${transparencySeq}</NumberSequence>
         </Properties>
         <Item class="IntValue" referent="${refBurst}">
           <Properties>
             <string name="Name">EmitCount</string>
             <int64 name="Value">${burst}</int64>
+          </Properties>
+        </Item>
+        <Item class="NumberValue" referent="RBX_DELAY_${index + 1}">
+          <Properties>
+            <string name="Name">EmitDelay</string>
+            <double name="Value">${emitDelay}</double>
           </Properties>
         </Item>
       </Item>`;

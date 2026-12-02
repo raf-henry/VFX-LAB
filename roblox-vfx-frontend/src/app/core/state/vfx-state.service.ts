@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { EmitterLayer3D } from '../models/emitter-layer.model';
+import { EmitterLayer3D, UserAnnotation, normalizeLayer } from '../models/emitter-layer.model';
 
 const STORAGE_KEY = 'roblox-vfx-lab:state:v1';
 const MAX_HISTORY = 30;
@@ -10,6 +10,8 @@ const EDIT_HISTORY_DEBOUNCE_MS = 450;
 export class VfxStateService {
   readonly layers = signal<EmitterLayer3D[]>(this.loadInitialLayers());
   readonly activeLayerId = signal<string | null>(null);
+  readonly annotations = signal<UserAnnotation[]>([]);
+  readonly customTextures = signal<string[]>([]);
 
   private readonly undoStack = signal<EmitterLayer3D[][]>([]);
   private readonly redoStack = signal<EmitterLayer3D[][]>([]);
@@ -44,7 +46,7 @@ export class VfxStateService {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.id && parsed[0]?.color && parsed[0]?.size) {
-          return parsed as EmitterLayer3D[];
+          return parsed.map((item) => normalizeLayer(item));
         }
       }
     } catch {
@@ -91,10 +93,13 @@ export class VfxStateService {
     }
   }
 
-  setAllLayers(newLayers: EmitterLayer3D[]): void {
+  setAllLayers(newLayers: Partial<EmitterLayer3D>[]): void {
     this.pushHistory();
-    this.layers.set(newLayers);
-    this.activeLayerId.set(newLayers[0]?.id ?? null);
+    const normalized = newLayers.map((l, idx) =>
+      normalizeLayer({ ...l, id: l.id || crypto.randomUUID(), name: l.name || `Emissor_${idx + 1}` })
+    );
+    this.layers.set(normalized);
+    this.activeLayerId.set(normalized[0]?.id ?? null);
     this.lastEditSnapshotAt = 0;
   }
 
@@ -127,10 +132,9 @@ export class VfxStateService {
 
   addLayer(): void {
     this.pushHistory();
-    const newLayer: EmitterLayer3D = {
+    const newLayer = normalizeLayer({
       id: crypto.randomUUID(),
       name: `Emissor_${this.layers().length + 1}`,
-      visible: true,
       rate: 30,
       burst: 25,
       speed: 14,
@@ -139,11 +143,11 @@ export class VfxStateService {
       accelY: 4,
       lifetime: 1.0,
       squash: 0.8,
+      texturePreset: 'glow',
       color: { start: '#38bdf8', end: '#a855f7' },
       size: { start: 0.5, mid: 1.2, end: 0 },
-      additive: true,
-      lockedToPart: false,
-    };
+      transparency: { start: 0, mid: 0.25, end: 1 },
+    });
     this.layers.update((list) => [...list, newLayer]);
     this.activeLayerId.set(newLayer.id);
     this.lastEditSnapshotAt = 0;
@@ -157,6 +161,44 @@ export class VfxStateService {
     this.lastEditSnapshotAt = 0;
   }
 
+  duplicateLayer(id: string): void {
+    const src = this.layers().find((l) => l.id === id);
+    if (!src) return;
+    this.pushHistory();
+    const copy: EmitterLayer3D = {
+      ...structuredClone(src),
+      id: crypto.randomUUID(),
+      name: `${src.name}_Copy`,
+    };
+    this.layers.update((list) => [...list, copy]);
+    this.activeLayerId.set(copy.id);
+    this.lastEditSnapshotAt = 0;
+  }
+
+  addAnnotation(xPct: number, yPct: number, note: string, simTime: number): void {
+    const pin: UserAnnotation = {
+      id: crypto.randomUUID(),
+      xPct: Number(xPct.toFixed(1)),
+      yPct: Number(yPct.toFixed(1)),
+      note: note.trim(),
+      simTime,
+      createdAt: new Date().toISOString(),
+    };
+    this.annotations.update((list) => [...list, pin]);
+  }
+
+  removeAnnotation(id: string): void {
+    this.annotations.update((list) => list.filter((a) => a.id !== id));
+  }
+
+  clearAnnotations(): void {
+    this.annotations.set([]);
+  }
+
+  registerCustomTextureName(key: string): void {
+    this.customTextures.update((list) => (list.includes(key) ? list : [...list, key]));
+  }
+
   requestBurst(layerId: string | 'ALL' = 'ALL'): void {
     this.burst$.next(layerId);
   }
@@ -165,21 +207,22 @@ export class VfxStateService {
     if (name === 'speedster') this.setAllLayers(this.getSpeedsterPreset());
     else if (name === 'explosion') {
       this.setAllLayers([
-        { id: crypto.randomUUID(), name: 'FlashImpacto', visible: true, rate: 0, burst: 8, speed: 4, spreadAngle: 180, drag: 6, accelY: 0, lifetime: 0.35, squash: 0, color: { start: '#ffffff', end: '#f59e0b' }, size: { start: 1.5, mid: 4.5, end: 0 }, additive: true, lockedToPart: false },
-        { id: crypto.randomUUID(), name: 'FaiscasDrag', visible: true, rate: 0, burst: 55, speed: 32, spreadAngle: 180, drag: 5.5, accelY: -12, lifetime: 0.9, squash: 1.6, color: { start: '#fef08a', end: '#ef4444' }, size: { start: 0.8, mid: 0.5, end: 0 }, additive: true, lockedToPart: false },
+        normalizeLayer({ id: crypto.randomUUID(), name: 'OndaChoque', rate: 0, burst: 3, emitDelay: 0.04, speed: 0.5, spreadAngle: 180, drag: 4, accelY: 0, lifetime: 0.45, squash: 0, texturePreset: 'ring', textureId: 'lib:sypho_rings_ring_cel_00', color: { start: '#ffffff', end: '#f97316' }, size: { start: 0.5, mid: 4.8, end: 6.5 }, transparency: { start: 0, mid: 0.4, end: 1 }, additive: true }),
+        normalizeLayer({ id: crypto.randomUUID(), name: 'FaiscasDrag', rate: 0, burst: 55, emitDelay: 0, speed: 32, spreadAngle: 180, drag: 5.5, accelY: -12, lifetime: 0.9, squash: 1.6, texturePreset: 'spark', textureId: 'lib:kenney_spark_01', color: { start: '#fef08a', end: '#ef4444' }, size: { start: 0.8, mid: 0.5, end: 0 }, transparency: { start: 0, mid: 0.15, end: 1 }, additive: true }),
+        normalizeLayer({ id: crypto.randomUUID(), name: 'FumacaImpacto', rate: 0, burst: 18, emitDelay: 0.12, speed: 8, spreadAngle: 180, drag: 3.5, accelY: 3, lifetime: 1.5, squash: 0, rotation: 360, rotSpeed: 45, texturePreset: 'smoke', textureId: 'lib:kenney_smoke_04', shape: 'sphere', shapeRadius: 0.8, color: { start: '#475569', end: '#0f172a' }, size: { start: 1.2, mid: 3.2, end: 4.5 }, transparency: { start: 0.25, mid: 0.55, end: 1 }, additive: false }),
       ]);
       this.requestBurst('ALL');
     } else {
       this.setAllLayers([
-        { id: crypto.randomUUID(), name: 'FaiscasAtrito', visible: true, rate: 60, burst: 30, speed: 18, spreadAngle: 35, drag: 1.8, accelY: -14, lifetime: 0.7, squash: 1.4, color: { start: '#ffffff', end: '#06b6d4' }, size: { start: 0.6, mid: 0.4, end: 0 }, additive: true, lockedToPart: false },
+        normalizeLayer({ id: crypto.randomUUID(), name: 'FaiscasAtrito', rate: 60, burst: 30, speed: 18, spreadAngle: 35, drag: 1.8, accelY: -14, lifetime: 0.7, squash: 1.4, texturePreset: 'spark', textureId: 'lib:kenney_spark_04', shape: 'disc', shapeRadius: 1.2, color: { start: '#ffffff', end: '#06b6d4' }, size: { start: 0.6, mid: 0.4, end: 0 }, transparency: { start: 0, mid: 0.2, end: 1 }, additive: true }),
       ]);
     }
   }
 
   private getSpeedsterPreset(): EmitterLayer3D[] {
     return [
-      { id: crypto.randomUUID(), name: 'NucleoEnergia', visible: true, rate: 28, burst: 15, speed: 3, spreadAngle: 180, drag: 3.0, accelY: 2, lifetime: 0.9, squash: 0, color: { start: '#e0f2fe', end: '#0284c7' }, size: { start: 0.5, mid: 2.0, end: 0 }, additive: true, lockedToPart: true },
-      { id: crypto.randomUUID(), name: 'RaiosVelocidade', visible: true, rate: 55, burst: 30, speed: 16, spreadAngle: 30, drag: 1.4, accelY: 12, lifetime: 0.8, squash: 1.6, color: { start: '#38bdf8', end: '#a855f7' }, size: { start: 0.7, mid: 0.5, end: 0 }, additive: true, lockedToPart: false },
+      normalizeLayer({ id: crypto.randomUUID(), name: 'NucleoEnergia', rate: 28, burst: 15, speed: 3, spreadAngle: 180, drag: 3.0, accelY: 2, lifetime: 0.9, squash: 0, rotation: 360, rotSpeed: 60, texturePreset: 'glow', textureId: 'lib:kenney_light_01', shape: 'sphere', shapeRadius: 0.8, color: { start: '#e0f2fe', end: '#0284c7' }, size: { start: 0.5, mid: 2.0, end: 0 }, transparency: { start: 0, mid: 0.25, end: 1 }, additive: true, lockedToPart: true }),
+      normalizeLayer({ id: crypto.randomUUID(), name: 'RaiosVelocidade', rate: 55, burst: 30, speed: 16, spreadAngle: 30, drag: 1.4, accelY: 12, lifetime: 0.8, squash: 1.6, texturePreset: 'spark', textureId: 'lib:sypho_elements_bolt_cel_00', color: { start: '#38bdf8', end: '#a855f7' }, size: { start: 0.7, mid: 0.5, end: 0 }, transparency: { start: 0, mid: 0.2, end: 1 }, additive: true, lockedToPart: false }),
     ];
   }
 }
